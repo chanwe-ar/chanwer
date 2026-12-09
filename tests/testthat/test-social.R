@@ -1,0 +1,181 @@
+# chanwe_social_plot() / chanwe_social_table() (Radar Task 311): argument
+# checks, the formats table, every format x style x kind drawn and saved at
+# its size, the header and body shares, and golden images of the screen
+# formats (macOS only: the PNG bytes depend on the platform's FreeType).
+
+social_fixture <- function(kind) {
+  d <- utils::read.csv(testthat::test_path("fixtures", sprintf("social-%s.csv", kind)), encoding = "UTF-8",
+                       stringsAsFactors = FALSE)
+  d$date <- as.Date(d$date)
+  d
+}
+
+social_args <- function(kind) {
+  if (kind == "plot") {
+    d <- social_fixture("plot")
+    ipc <- d[d$series == "IPC", ]
+    peak <- ipc[which.max(ipc$value), ]
+    list(data = d, title = "La inflaci\u00f3n se fren\u00f3 cerca del 33 %",
+         subtitle = "IPC y n\u00facleo, variaci\u00f3n interanual, %. \u00daltimo dato: oct-26", source = "INDEC, IPC",
+         note = list(date = peak$date, text = "pico: 289 %\nen abr-24"), site = "radar.chanwe.ar",
+         eyebrow = "Precios \u00b7 Radar PREP001")
+  } else {
+    list(data = social_fixture("table"), title = "Los estacionales, lo que m\u00e1s sube",
+         subtitle = "IPC por rubro, variaci\u00f3n mensual, %. Resaltado, el mayor del mes", source = "INDEC, IPC",
+         site = "radar.chanwe.ar", eyebrow = "Precios \u00b7 Radar")
+  }
+}
+
+social_make <- function(kind, format, style) {
+  a <- c(social_args(kind), list(format = format, style = style))
+  do.call(if (kind == "plot") chanwe_social_plot else chanwe_social_table, a)
+}
+
+skip_without_social <- function() {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("systemfonts")
+  skip_if_not_installed("png")
+  chanwe_load_fonts()
+  fams <- systemfonts::registry_fonts()$family
+  skip_if_not(all(c("Satoshi", "Cormorant Garamond") %in% fams), "brand fonts not registered")
+}
+
+test_that("the formats table lists the six canvases", {
+  f <- chanwe_social_formats()
+  expect_s3_class(f, "data.frame")
+  expect_identical(f$format, c("portrait", "story", "square", "desktop", "print", "print_landscape"))
+  expect_identical(f$width[f$format == "portrait"], 1080)
+  expect_identical(f$height[f$format == "portrait"], 1350)
+  expect_identical(f$height[f$format == "story"], 1920)
+  expect_identical(f$safe_top[f$format == "story"], 170)
+  expect_identical(f$safe_bottom[f$format == "story"], 200)
+  expect_identical(f$width[f$format == "desktop"] / f$height[f$format == "desktop"], 16 / 9)
+  expect_identical(f$file, c(rep("png", 4), rep("pdf", 2)))
+  expect_identical(f$unit, c(rep("px", 4), rep("pt", 2)))
+  # A4 in pt
+  expect_equal(f$width[f$format == "print"], 595.28)
+  expect_equal(f$height[f$format == "print"], 841.89)
+})
+
+test_that("the arguments are checked with clear errors", {
+  a <- social_args("plot")
+  d <- a$data
+  expect_error(chanwe_social_plot(list(), "t", "s", "f"), "must be a data frame")
+  expect_error(chanwe_social_plot(d[, c("date", "value")], "t", "s", "f"), "missing: series")
+  expect_error(chanwe_social_plot(d[0, ], "t", "s", "f"), "no rows")
+  bad <- d; bad$date <- as.character(bad$date)
+  expect_error(chanwe_social_plot(bad, "t", "s", "f"), "must be a Date")
+  bad <- d; bad$value <- as.character(bad$value)
+  expect_error(chanwe_social_plot(bad, "t", "s", "f"), "must be numeric")
+  bad <- d; bad$value <- NA_real_
+  expect_error(chanwe_social_plot(bad, "t", "s", "f"), "no finite value")
+  expect_error(chanwe_social_plot(d, "", "s", "f"), "`title` must be")
+  expect_error(chanwe_social_plot(d, "t", NULL, "f"), "`subtitle` must be")
+  expect_error(chanwe_social_plot(d, "t", "s", c("a", "b")), "`source` must be")
+  expect_error(chanwe_social_plot(d, "t", "s", "f", format = "reel"), "unknown `format` \"reel\"")
+  expect_error(chanwe_social_plot(d, "t", "s", "f", style = "B"), "unknown `style` \"B\"")
+  expect_error(chanwe_social_plot(d, "t", "s", "f", focus = "PBI"), "`focus` must be one of the series")
+  expect_error(chanwe_social_plot(d, "t", "s", "f", note = list(text = "x")), "`note` must be NULL")
+  expect_error(chanwe_social_plot(d, "t", "s", "f", note = list(date = "2024-01-01", text = "x")), "`note` must")
+  expect_error(chanwe_social_plot(d, "t", "s", "f", site = 1), "`site` must be")
+  expect_error(chanwe_social_table(social_fixture("table"), "t", "s", "f", highlight = "top"),
+               "`highlight` must be")
+  expect_error(chanwe_social_save(list(), "x.png"), "must come from")
+})
+
+test_that("chanwe_social_save() refuses an extension the format does not write", {
+  skip_without_social()
+  x <- social_make("table", "square", "D")
+  expect_error(chanwe_social_save(x, file.path(tempdir(), "x.pdf")), "writes a .png file")
+  y <- social_make("table", "print", "D")
+  expect_error(chanwe_social_save(y, file.path(tempdir(), "y.png")), "writes a .pdf file")
+})
+
+test_that("every format, style and kind draws and saves at its size", {
+  skip_without_social()
+  fm <- chanwe_social_formats()
+  for (i in seq_len(nrow(fm))) for (style in c("A", "C", "D")) for (kind in c("plot", "table")) {
+    info <- paste(kind, fm$format[i], style)
+    x <- social_make(kind, fm$format[i], style)
+    expect_s3_class(x, "chanwe_social")
+    expect_identical(x$kind, kind, info = info)
+    expect_identical(x$format, fm$format[i], info = info)
+    expect_s3_class(x$grob, "gTree")
+    # the header within 25 % of the height, the body about two thirds or more
+    expect_lte(x$layout$header, 0.25)
+    expect_gte(x$layout$body, 0.64)
+    path <- tempfile(fileext = paste0(".", fm$file[i]))
+    if (fm$file[i] == "png") {
+      chanwe_social_save(x, path)
+      img <- png::readPNG(path)
+      expect_identical(dim(img)[2:1], as.integer(c(fm$width[i], fm$height[i])), info = info)
+    } else {
+      if (is.null(.cw_typst())) suppressWarnings(chanwe_social_save(x, path)) else chanwe_social_save(x, path)
+      expect_identical(readBin(path, "raw", 4L), charToRaw("%PDF"), info = info)
+    }
+    unlink(path)
+  }
+})
+
+test_that("a print page is a vector PDF with the brand fonts embedded", {
+  skip_without_social()
+  skip_if(is.null(.cw_typst()), "no Typst: the PDF falls back to cairo and the system's fonts")
+  pdffonts <- Sys.which("pdffonts")
+  skip_if(!nzchar(pdffonts), "pdffonts (poppler) not installed")
+  path <- tempfile(fileext = ".pdf")
+  chanwe_social_save(social_make("plot", "print", "C"), path)
+  out <- system2(pdffonts, shQuote(path), stdout = TRUE)
+  for (font in c("Satoshi", "SchibstedGrotesk", "JetBrainsMono", "CormorantGaramond")) {
+    row <- grep(font, out, value = TRUE)
+    expect_true(length(row) > 0, info = font)
+    expect_true(all(grepl("\\byes\\b", row)), info = font)
+  }
+})
+
+test_that("the plot reads the data: focus, last-value pill, labels and Spanish numbers", {
+  skip_without_social()
+  x <- social_make("plot", "portrait", "C")
+  layers <- vapply(x$plot$layers, function(l) class(l$geom)[1], character(1))
+  expect_true("GeomLabel" %in% layers)
+  labels <- unlist(lapply(x$plot$layers, function(l) l$aes_params$label))
+  expect_true("33,1\u00a0%" %in% labels)
+  expect_true(all(c("IPC", "N\u00facleo") %in% labels))
+  b <- ggplot2::ggplot_build(x$plot)
+  expect_identical(b$layout$panel_params[[1]]$y$get_labels()[1:2], c("0\u00a0%", "100\u00a0%"))
+  # one series: no name on the line
+  d <- social_fixture("plot")
+  y <- chanwe_social_plot(d[d$series == "IPC", ], "t", "s", "f")
+  labels <- unlist(lapply(y$plot$layers, function(l) l$aes_params$label))
+  expect_false("IPC" %in% labels)
+})
+
+test_that("the table takes the latest months and highlights each month's top value", {
+  skip_without_social()
+  x <- social_make("table", "story", "C")
+  t <- x$plot$data
+  expect_identical(levels(t$month), c("jul-26", "ago-26", "sep-26", "oct-26"))
+  expect_identical(levels(t$row)[length(levels(t$row))], "General")
+  expect_true(all(vapply(split(t, t$month), function(m) any(m$top), logical(1))))
+  for (m in split(t, t$month)) expect_identical(m$value[m$top], max(m$value))
+  expect_identical(length(levels(social_make("table", "desktop", "C")$plot$data$month)), 8L)
+  low <- chanwe_social_table(social_fixture("table"), "t", "s", "f", highlight = "min")$plot$data
+  for (m in split(low, low$month)) expect_identical(m$value[m$top], min(m$value))
+})
+
+test_that("a title that cannot fit warns", {
+  skip_without_social()
+  long <- paste(rep("Una frase demasiado larga para cualquier encabezado", 4), collapse = " ")
+  expect_warning(chanwe_social_plot(social_fixture("plot"), long, "s", "f"), "header does not fit")
+})
+
+test_that("golden images of the screen formats", {
+  skip_on_cran()
+  skip_on_os(c("windows", "linux", "solaris"))
+  skip_without_social()
+  for (format in c("portrait", "story", "square", "desktop")) for (style in c("A", "C", "D"))
+    for (kind in c("plot", "table")) {
+      path <- tempfile(fileext = ".png")
+      chanwe_social_save(social_make(kind, format, style), path)
+      expect_snapshot_file(path, name = sprintf("%s-%s-%s.png", kind, style, format))
+    }
+})
