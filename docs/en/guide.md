@@ -87,4 +87,5 @@ There are six: `chanwe_hc_bars()`, `chanwe_hc_lines()`, `chanwe_hc_area()`, `cha
 3. A line in `NEWS.md` under `# chanwer (development version)`.
 4. To release: on `main`, rename that heading to `# chanwer X.Y.Z`, set `Version: X.Y.Z` in `DESCRIPTION`, merge,
    and run `scripts/release.sh X.Y.Z`. The release also carries `chanwer-catalogue-vX.Y.Z.zip` (the catalogue for
-   the brand library, from `scripts/export-catalogue.R`). Then raise the pin in chanwe-desktop-app (`components.lock.json`).
+   the brand library, from `scripts/export-catalogue.R`) and each zip's `.sha256`. It is made on Forgejo first
+   (`tea release create`, where the desktop app downloads it; needs `tea` logged in and `jq`), then copied to GitHub. Then raise the pin in chanwe-desktop-app (`components.lock.json`).

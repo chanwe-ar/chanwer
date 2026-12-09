@@ -88,5 +88,7 @@ da el encabezado y el marco. En Python, los mismos seis viven en el paquete `rad
 3. Una línea en `NEWS.md` bajo `# chanwer (development version)`.
 4. Para publicar: en `main`, renombrar ese encabezado a `# chanwer X.Y.Z`, poner `Version: X.Y.Z` en
    `DESCRIPTION`, mergear y correr `scripts/release.sh X.Y.Z`. El release lleva también
-   `chanwer-catalogue-vX.Y.Z.zip` (el catálogo para la biblioteca de marca, de `scripts/export-catalogue.R`). Después, subir el pin en chanwe-desktop-app
+   `chanwer-catalogue-vX.Y.Z.zip` (el catálogo para la biblioteca de marca, de `scripts/export-catalogue.R`) y el `.sha256` de cada zip. Se hace
+   primero en Forgejo (`tea release create`, de donde lo baja la app de escritorio; necesita `tea` con sesión y `jq`) y
+   después se copia a GitHub. Después, subir el pin en chanwe-desktop-app
    (`components.lock.json`).

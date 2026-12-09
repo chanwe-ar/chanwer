@@ -1,5 +1,6 @@
 # chanwer (development version)
 
+- Releases are made on Forgejo (block B, Ale 2026-12-09: the desktop app downloads every component from a Forgejo release): `scripts/release.sh` makes the release on `git.chanwe.ar` with `tea release create` (the notes, `chanwer-vX.Y.Z.zip`, `chanwer-catalogue-vX.Y.Z.zip` and, new, each zip's `.sha256`), checks every file is there, then makes the GitHub copy. A failed Forgejo step stops the release.
 - Moved to Forgejo (2026-12-09): the original is `git.chanwe.ar/chanwe-ar/chanwer`, GitHub keeps a read-only copy; pull requests run `.forgejo/workflows/gate.yml` (`R CMD check`). `scripts/release.sh` waits for the tag to reach GitHub, then makes the release there (`-R chanwe-ar/chanwer`).
 
 # chanwer 3.6.0
