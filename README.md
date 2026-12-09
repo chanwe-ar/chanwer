@@ -319,7 +319,7 @@ x <- chanwe_social_plot(
   source = "INDEC, IPC", note = list(date = as.Date("2024-01-01"), text = "pico"),
   format = "portrait", style = "C", site = "radar.chanwe.ar"
 )
-chanwe_social_save(x, "inflacion.png")       # 1080 x 1350 PNG
+chanwe_social_save(x, "inflacion.png")       # 2160 x 2700 PNG (scale = 2)
 chanwe_social_save(chanwe_social_plot(d, "T\u00edtulo", "Subt\u00edtulo", "INDEC", format = "print"),
                    "inflacion.pdf")             # A4 vector PDF, fonts embedded
 chanwe_social_formats()                       # the six canvases
@@ -329,7 +329,15 @@ chanwe_social_formats()                       # the six canvases
   top 170 px and the bottom 200 px kept clear), `square` (1080 × 1080),
   `desktop` (1920 × 1080), `print` and `print_landscape` (A4, PDF).
 - **Styles**: `"C"` (default: an ink header band, white title), `"A"` (light
-  ground, the chart on a white card), `"D"` (bare, no eyebrow).
+  ground, the chart on a white card), `"D"` (bare, no eyebrow), and two
+  full-bleed grounds: `"obsidian"` (ink with the dot field) and `"orange"`
+  (orange, everything in ink, the other series white).
+- **Axes**: y labels on their gridlines at the left edge, the unit only on the
+  top one, 4 or 5 gridlines, a true minus; ticks under the baseline with years,
+  quarters or months by the window.
+- **Sharp files**: `chanwe_social_save()` writes PNGs at twice the format's
+  size by default (`scale = 2`, a portrait at 2160 × 2700) with the same
+  layout; `scale = 1` writes the format's own size.
 - **Lines or bars**: `kind = "line"` (default) or `"bar"`: one series as slate
   bars with the last date orange, or two or three grouped by date (the focus
   orange); bars take at most 24 dates (36 on desktop and print).

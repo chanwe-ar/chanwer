@@ -40,7 +40,10 @@ with a leader at that date on the focus series; \code{"\\n"} breaks its lines.}
 \code{"print"} or \code{"print_landscape"}.}
 
 \item{style}{\code{"C"} (default: a dark ink header band, white title), \code{"A"} (a light ground with the chart on a
-white card) or \code{"D"} (bare, title across the width, no eyebrow).}
+white card), \code{"D"} (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
+\code{"obsidian"} (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
+the other series, a white value pill) and \code{"orange"} (orange from edge to edge, every text in ink, the focus
+in ink and the others white, an ink value pill).}
 
 \item{site}{Text on the right of the footer, in mono (Radar passes \code{"radar.chanwe.ar"}); \code{NULL} for none.}
 
@@ -63,9 +66,18 @@ Draws dated series as a finished image in the Chanwe frame: an orange tab, a hea
 the chart, and a footer with the source in an orange «FUENTE» pill. One series is the focus, drawn in orange;
 the others are slate. Each series is named at a clear spot on its line (no legend), the focus' last value sits
 in an ink pill beside a halo dot, and at most one editorial note (an italic line with a leader) marks a point.
-Numbers are Spanish (decimal comma, a space before the unit); the axis reads months (\code{oct-26}) or years.
+Numbers are Spanish (decimal comma, a space before the unit, a true minus «−2»).
 }
 \details{
+The axes follow The Economist, the FT and Datawrapper: the chart runs the full width; each y label sits on its
+gridline at the left edge (on a knockout of the ground where a line passes under it), the unit only on the top
+one; 4 or 5 gridlines on a nice step, the top one just above the data, zero included when the data cross it or
+sit within about a fifth of it; gridlines snapped to whole pixels and a stronger baseline. Short ticks hang
+under the baseline with the x labels centred on them (the first and the last kept inside): years for windows
+over three years, every 3 or 6 months with the year on January (\code{ene-26}, \code{abr}, \code{jul}) for one to three years,
+every month below that, at most about 6 labels on the phone formats. The focus line is about 6 px with a halo
+of the ground under it, the others about 4 px, all with round ends.
+
 The header (tab, eyebrow, title, subtitle) takes at most 25 \% of the height, so the chart keeps about two
 thirds of it: a long title shrinks (one or two balanced lines) and the function warns when it still does not
 fit. Type is sized for a phone: at 1080 px wide the title is 52 px or more, the axis 26 px, the source 22 px.

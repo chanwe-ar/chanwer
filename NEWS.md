@@ -23,6 +23,20 @@
   that points to `kind = "line"`.
 - The line templates name each series at least 0.6 × the name's height clear of every line (its own included), in
   the most open spot beside its line; a table shows a value that rounds to zero as «0,0», never «-0,0».
+- **Two full-bleed styles** (D152, Ale 2026-12-09): `style = "obsidian"` (ink from edge to edge with the brand's dot
+  field fading from the top right and a sheen at the top, dark-theme text, light slates for the other series, a white
+  value pill with ink figures, table tiles on the dark canvas) and `style = "orange"` (orange from edge to edge, every
+  text in ink, the focus line and bar in ink and the others white, an ink value pill and «FUENTE» pill).
+- **Sharper, clearer axes** in every style and format (The Economist / FT / Datawrapper conventions): the chart runs
+  the full width; y labels sit on their gridline at the left edge, the unit only on the top one, on a knockout of
+  the ground only where a line passes under; 4 or 5 gridlines on a nice step, the top one just above the data, zero
+  included when the data cross it or sit near it, a true minus «−2»; gridlines 2 px and the baseline 3 px, snapped
+  to whole pixels; ticks under the baseline with centred x labels (the end ones kept inside): years over three
+  years, every 3 or 6 months with the year on January up to three, months below, at most about 6 on phones. Lines:
+  the focus about 6 px over a halo of the ground, the others about 4 px, round ends; the value pill and the last dot
+  kept inside the right edge; a bar chart starts right of the y labels.
+- `chanwe_social_save(scale = 2)`: PNGs are written at twice the format's size by default (a portrait at
+  2160 × 2700) with the layout unchanged; `scale = 1` keeps the format's own size. PDFs are unchanged.
 
 - Releases are made on Forgejo (block B, Ale 2026-12-09: the desktop app downloads every component from a Forgejo release): `scripts/release.sh` makes the release on `git.chanwe.ar` with `tea release create` (the notes, `chanwer-vX.Y.Z.zip`, `chanwer-catalogue-vX.Y.Z.zip` and, new, each zip's `.sha256`), checks every file is there, then makes the GitHub copy. A failed Forgejo step stops the release.
 - Moved to Forgejo (2026-12-09): the original is `git.chanwe.ar/chanwe-ar/chanwer`, GitHub keeps a read-only copy; pull requests run `.forgejo/workflows/gate.yml` (`R CMD check`). `scripts/release.sh` waits for the tag to reach GitHub, then makes the release there (`-R chanwe-ar/chanwer`).

@@ -4,25 +4,29 @@
 \alias{chanwe_social_save}
 \title{Save a Social or Print Template}
 \usage{
-chanwe_social_save(x, path)
+chanwe_social_save(x, path, scale = 2)
 }
 \arguments{
 \item{x}{A \code{chanwe_social} object.}
 
 \item{path}{The output path; \code{.png} for the screen formats, \code{.pdf} for the print ones.}
+
+\item{scale}{For a PNG, the pixels per unit: the default 2 writes a portrait at 2160 x 2700 px with every size
+doubled and the layout unchanged, so it stays sharp on 3x phone screens and after Instagram's or LinkedIn's
+recompression; \code{1} writes the format's own size. Ignored for a PDF (vector).}
 }
 \value{
 \code{path}, invisibly.
 }
 \description{
 Writes a \code{\link[=chanwe_social_plot]{chanwe_social_plot()}} or \code{\link[=chanwe_social_table]{chanwe_social_table()}} at its format's exact size: a PNG through ragg
-(\code{portrait}, \code{story}, \code{square}, \code{desktop}; 1 px per unit), or a vector PDF of an A4 page (\code{print},
-\code{print_landscape}) with the brand fonts embedded, the way \code{\link[=chanwe_save]{chanwe_save()}} writes one (Typst, or cairo as a
-fallback).
+(\code{portrait}, \code{story}, \code{square}, \code{desktop}), or a vector PDF of an A4 page (\code{print}, \code{print_landscape}) with the
+brand fonts embedded, the way \code{\link[=chanwe_save]{chanwe_save()}} writes one (Typst, or cairo as a fallback).
 }
 \examples{
 \dontrun{
 x <- chanwe_social_table(d, "T\u00edtulo", "Subt\u00edtulo", "INDEC")
-chanwe_social_save(x, "tabla.png")
+chanwe_social_save(x, "tabla.png")              # 2160 x 2700
+chanwe_social_save(x, "tabla-1x.png", scale = 1) # 1080 x 1350
 }
 }
