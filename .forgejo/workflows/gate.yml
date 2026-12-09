@@ -1,5 +1,5 @@
 # The pull-request gate on Forgejo (moved from GitHub on 2026-12-09): the package's R CMD check, as CLAUDE.md asks a
-# session to run before merging. R from rig, packages as binaries from Posit Package Manager through pak, which also
+# session to run before merging. R and pak from rig, packages as binaries from Posit Package Manager through pak, which also
 # installs the system libraries they need.
 name: Gate
 
@@ -26,7 +26,8 @@ jobs:
         run: |
           curl -fsSL https://github.com/r-lib/rig/releases/download/latest/rig-linux-$(uname -m)-latest.tar.gz | tar xz -C /usr/local
           rig add release
-          Rscript -e 'install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch))'
-          Rscript -e 'pak::local_install_dev_deps(upgrade = FALSE)'
+          # Forgejo's job token is not a GitHub token: pak would send it to github.com (401) for the GitHub remotes,
+          # which are public.
+          env -u GITHUB_TOKEN -u GITHUB_PAT Rscript -e 'pak::local_install_dev_deps(upgrade = FALSE)'
       - name: R CMD check
         run: R CMD build . && R CMD check --no-manual chanwer_*.tar.gz
