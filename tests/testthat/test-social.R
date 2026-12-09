@@ -303,6 +303,15 @@ test_that("golden images of the full-bleed styles", {
   }
 })
 
+test_that("the orange style is the brand orange a sangre, everything in white", {
+  st <- chanwer:::.cws_styles()$orange
+  expect_identical(st$bg, chanwer:::chanwe_tokens$plot$focus)
+  expect_identical(st$title, chanwer:::.cw_tk("pure-white"))
+  col <- chanwer:::.cws_col("orange")
+  for (role in c("axis", "note", "src", "site", "focus", "pill_bg", "src_pill", "row_label"))
+    expect_identical(col[[role]], chanwer:::.cw_tk("pure-white"), info = role)
+})
+
 test_that("the y axis takes 4 or 5 nice gridlines, zero when the data sit near it", {
   br <- chanwer:::.cws_ybreaks
   expect_identical(br(33, 289), c(0, 100, 200, 300))

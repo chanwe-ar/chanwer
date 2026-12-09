@@ -25,8 +25,9 @@
   the most open spot beside its line; a table shows a value that rounds to zero as «0,0», never «-0,0».
 - **Two full-bleed styles** (D152, Ale 2026-12-09): `style = "obsidian"` (ink from edge to edge with the brand's dot
   field fading from the top right and a sheen at the top, dark-theme text, light slates for the other series, a white
-  value pill with ink figures, table tiles on the dark canvas) and `style = "orange"` (orange from edge to edge, every
-  text in ink, the focus line and bar in ink and the others white, an ink value pill and «FUENTE» pill).
+  value pill with ink figures, table tiles on the dark canvas) and `style = "orange"` («naranja a sangre», as the
+  report's primary inset: the brand orange from edge to edge; every text, the focus line and bar, the value pill and
+  the «FUENTE» pill white, under the decided white-on-orange exception; the other series in ink).
 - **Sharper, clearer axes** in every style and format (The Economist / FT / Datawrapper conventions): the chart runs
   the full width; y labels sit on their gridline at the left edge, the unit only on the top one, on a knockout of
   the ground only where a line passes under; 4 or 5 gridlines on a nice step, the top one just above the data, zero

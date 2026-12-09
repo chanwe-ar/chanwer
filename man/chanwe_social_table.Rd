@@ -38,8 +38,8 @@ follow the order the series first appear in.}
 \item{style}{\code{"C"} (default: a dark ink header band, white title), \code{"A"} (a light ground with the chart on a
 white card), \code{"D"} (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
 \code{"obsidian"} (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
-the other series, a white value pill) and \code{"orange"} (orange from edge to edge, every text in ink, the focus
-in ink and the others white, an ink value pill).}
+the other series, a white value pill) and \code{"orange"} («naranja a sangre»: the brand orange from edge to edge,
+every text, the focus and the pills white, the other series in ink).}
 
 \item{site}{Text on the right of the footer, in mono (Radar passes \code{"radar.chanwe.ar"}); \code{NULL} for none.}
 

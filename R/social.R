@@ -56,9 +56,12 @@
     obsidian = list(key = "obsidian", bg = ink, card = NA, card_line = NA, band = NA,
                     title = white, sub = .cw_tkd("fg-muted"), eyebrow_col = .cw_tkd("fg-subtle"), eyebrow = TRUE,
                     texture = "band"),
-    # full bleed on orange (Radar D152, Ale's exception): every text in ink
-    orange = list(key = "orange", bg = orange, card = NA, card_line = NA, band = NA,
-                  title = ink, sub = ink, eyebrow_col = ink, eyebrow = TRUE, texture = "none")
+    # «naranja a sangre» (Radar D152, Ale 2026-12-09): the brand orange from edge to edge and
+    # everything in white, as the report's primary inset; white on orange is the decided 3.65:1
+    # exception (a darker orange reads as another orange)
+    orange = list(key = "orange", bg = orange, card = NA, card_line = NA,
+                  band = NA, title = white, sub = .cw_alpha(white, 0.9), eyebrow_col = .cw_alpha(white, 0.85),
+                  eyebrow = TRUE, texture = "none")
   )
 }
 
@@ -94,13 +97,15 @@
       hi = white, hi_fg = ink, row_label = white, col_label = .cw_tkd("fg-muted"), hair = .cw_tkd("border-cool"),
       src = .cw_tkd("fg-muted"), site = .cw_tkd("fg-muted"), key_label = white
     )),
+    # on the brand orange: every text, the focus and the pills white; the other series in ink
     orange = utils::modifyList(light, list(
-      focus = ink, others = c(white, .cw_alpha(white, 0.7), .cw_alpha(ink, 0.45), .cw_alpha(white, 0.5)),
-      other_label = ink, bar_single = white, bar_others = c(white, .cw_alpha(white, 0.6)),
-      bar_text = c(ink, ink), grid = .cw_alpha(ink, 0.22), base = .cw_alpha(ink, 0.7), axis = ink, note = ink,
-      leader = ink, pill_bg = ink, pill_fg = white, halo = ink, tile = .cw_alpha(white, 0.25), tile_fg = ink,
-      hi = ink, hi_fg = white, row_label = ink, col_label = ink, hair = .cw_alpha(ink, 0.25), src_pill = ink,
-      src_pill_fg = white, src = ink, site = ink, tab = ink, key_label = ink
+      focus = white, others = c(ink, .cw_alpha(ink, 0.6), .cw_alpha(white, 0.55), .cw_alpha(ink, 0.35)),
+      other_label = ink, bar_single = white, bar_others = c(ink, .cw_alpha(ink, 0.5)),
+      bar_text = c(white, white), grid = .cw_alpha(white, 0.22), base = .cw_alpha(white, 0.75), axis = white,
+      note = white, leader = white, pill_bg = white, pill_fg = ink, halo = white, tile = .cw_alpha(ink, 0.18),
+      tile_fg = white, hi = white, hi_fg = ink, row_label = white, col_label = .cw_alpha(white, 0.85),
+      hair = .cw_alpha(white, 0.25), src_pill = white, src_pill_fg = ink, src = white, site = white, tab = white,
+      key_label = white
     )),
     light
   )
@@ -949,8 +954,8 @@ format.chanwe_social <- function(x, ...) {
 #' @param style `"C"` (default: a dark ink header band, white title), `"A"` (a light ground with the chart on a
 #'   white card), `"D"` (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
 #'   `"obsidian"` (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
-#'   the other series, a white value pill) and `"orange"` (orange from edge to edge, every text in ink, the focus
-#'   in ink and the others white, an ink value pill).
+#'   the other series, a white value pill) and `"orange"` («naranja a sangre»: the brand orange from edge to edge,
+#'   every text, the focus and the pills white, the other series in ink).
 #' @param site Text on the right of the footer, in mono (Radar passes `"radar.chanwe.ar"`); `NULL` for none.
 #' @param eyebrow An optional mono line above the title (styles A and C), e.g. `PRECIOS · RADAR`.
 #' @param kind `"line"` (default) or `"bar"`. Bars follow the chanwer bar grammar (the value end rounded, negative
