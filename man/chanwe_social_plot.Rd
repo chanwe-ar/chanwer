@@ -15,7 +15,8 @@ chanwe_social_plot(
   format = "portrait",
   style = "C",
   site = NULL,
-  eyebrow = NULL
+  eyebrow = NULL,
+  kind = c("line", "bar")
 )
 }
 \arguments{
@@ -44,10 +45,17 @@ white card) or \code{"D"} (bare, title across the width, no eyebrow).}
 \item{site}{Text on the right of the footer, in mono (Radar passes \code{"radar.chanwe.ar"}); \code{NULL} for none.}
 
 \item{eyebrow}{An optional mono line above the title (styles A and C), e.g. \verb{PRECIOS · RADAR}.}
+
+\item{kind}{\code{"line"} (default) or \code{"bar"}. Bars follow the chanwer bar grammar (the value end rounded, negative
+values below the zero line): one series is slate with its last date in orange; two or three series are
+grouped by date, the focus orange and the others slate, each named over one of its bars, or, when the names
+cannot sit clear of the bars, in a pill legend under the header. Bars take at most three series and 24 dates
+(36 on \code{desktop} and the A4 pages); more is an error. The note marks the focus bar of its date.}
 }
 \value{
 An object of class \code{chanwe_social}: \code{grob} (the gTree), \code{plot} (the ggplot of the body), \code{width},
-\code{height}, \code{unit}, \code{file} (\code{"png"} or \code{"pdf"}), \code{format}, \code{style}, \code{kind} and \code{layout} (the header's and
+\code{height}, \code{unit}, \code{file} (\code{"png"} or \code{"pdf"}), \code{format}, \code{style}, \code{kind} (\code{"plot"}), \code{chart} (\code{"line"} or
+\code{"bar"}), \code{legend} (whether bars needed the pill legend) and \code{layout} (the header's and
 the body's share of the height). Print it to draw it; save it with \code{\link[=chanwe_social_save]{chanwe_social_save()}}.
 }
 \description{
