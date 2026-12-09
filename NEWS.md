@@ -1,3 +1,7 @@
+# chanwer (development version)
+
+- Moved to Forgejo (2026-12-09): the original is `git.chanwe.ar/chanwe-ar/chanwer`, GitHub keeps a read-only copy; pull requests run `.forgejo/workflows/gate.yml` (`R CMD check`). `scripts/release.sh` waits for the tag to reach GitHub, then makes the release there (`-R chanwe-ar/chanwer`).
+
 # chanwer 3.6.0
 
 - **Fix: `chanwe_figure()` draws a plot themed with the default `theme_chanwe()`** on ggplot2 4 (S7): the frame set

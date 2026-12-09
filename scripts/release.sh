@@ -38,6 +38,9 @@ Rscript scripts/export-catalogue.R "$cat_dir" >/dev/null
 (cd "$cat_dir" && zip -qr "$cat_zip" chanwer-catalogue.json images)
 git tag -a "$tag" -m "$name $tag"
 git push -q origin "$tag"
-gh release create "$tag" "$zip" "$cat_zip" --title "$name $tag" --notes-file "$notes"
+# origin is Forgejo (since 2026-12-09); its push mirror copies the tag to GitHub, where the release is made.
+for _ in $(seq 60); do gh api "repos/chanwe-ar/chanwer/git/ref/tags/$tag" >/dev/null 2>&1 && break; sleep 10; done
+gh api "repos/chanwe-ar/chanwer/git/ref/tags/$tag" >/dev/null || { echo "$tag did not reach GitHub in 10 minutes" >&2; exit 1; }
+gh release create "$tag" "$zip" "$cat_zip" -R chanwe-ar/chanwer --title "$name $tag" --notes-file "$notes"
 echo "released $tag · $(basename "$zip") · sha256 $(shasum -a 256 "$zip" | cut -d' ' -f1)"
 echo "catalogue · $(basename "$cat_zip") · sha256 $(shasum -a 256 "$cat_zip" | cut -d' ' -f1)"
