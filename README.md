@@ -330,6 +330,9 @@ chanwe_social_formats()                       # the six canvases
   `desktop` (1920 × 1080), `print` and `print_landscape` (A4, PDF).
 - **Styles**: `"C"` (default: an ink header band, white title), `"A"` (light
   ground, the chart on a white card), `"D"` (bare, no eyebrow).
+- **Lines or bars**: `kind = "line"` (default) or `"bar"`: one series as slate
+  bars with the last date orange, or two or three grouped by date (the focus
+  orange); bars take at most 24 dates (36 on desktop and print).
 - **Grammar**: one orange focus series, the rest slate; each series named on
   its line (no legend); the last value in an ink pill with a halo dot; at most
   one italic note with a leader; Spanish numbers. Tables show the latest

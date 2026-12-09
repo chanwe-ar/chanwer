@@ -14,6 +14,15 @@
   months as `oct-26` or years. Tables: rows are series, columns the latest months (4 to 10 by format), each
   month's top (or bottom) value in ink with white bold figures. `chanwe_social_save()` writes a PNG at the exact
   pixel size through ragg, or a vector A4 PDF with the brand fonts embedded (the `chanwe_save()` route).
+- **Bars in the social templates**: `chanwe_social_plot(kind = "bar")` (`"line"` stays the default) draws bars in the
+  chanwer bar grammar (`geom_chanwe_col()`, the value end rounded, negative values below the zero line). One series
+  is slate with its last date orange and that value in the ink pill; two or three series are grouped by date, the
+  focus orange and the others slate, each named over one of its bars where the name clears every bar, or, when the
+  names cannot all sit clear, in a pill legend under the header (`x$legend` says which). The note marks the focus
+  bar of its date. More than three series, or more than 24 dates (36 on `desktop` and the A4 pages), is an error
+  that points to `kind = "line"`.
+- The line templates name each series at least 0.6 × the name's height clear of every line (its own included), in
+  the most open spot beside its line; a table shows a value that rounds to zero as «0,0», never «-0,0».
 
 - Releases are made on Forgejo (block B, Ale 2026-12-09: the desktop app downloads every component from a Forgejo release): `scripts/release.sh` makes the release on `git.chanwe.ar` with `tea release create` (the notes, `chanwer-vX.Y.Z.zip`, `chanwer-catalogue-vX.Y.Z.zip` and, new, each zip's `.sha256`), checks every file is there, then makes the GitHub copy. A failed Forgejo step stops the release.
 - Moved to Forgejo (2026-12-09): the original is `git.chanwe.ar/chanwe-ar/chanwer`, GitHub keeps a read-only copy; pull requests run `.forgejo/workflows/gate.yml` (`R CMD check`). `scripts/release.sh` waits for the tag to reach GitHub, then makes the release there (`-R chanwe-ar/chanwer`).
