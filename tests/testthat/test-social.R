@@ -179,3 +179,103 @@ test_that("golden images of the screen formats", {
       expect_snapshot_file(path, name = sprintf("%s-%s-%s.png", kind, style, format))
     }
 })
+
+# -- bars (kind = "bar") --------------------------------------------------------------------------------
+
+social_bar_data <- function(n_series = 3) {
+  t <- social_fixture("table")
+  keep <- c("General", "N\u00facleo", "Estacionales")[seq_len(n_series)]
+  t[t$series %in% keep & t$date >= as.Date("2026-03-01"), ]
+}
+
+test_that("bars refuse more than three series, too many dates and an unknown kind", {
+  t <- social_fixture("table")
+  expect_error(chanwe_social_plot(t, "t", "s", "f", kind = "bar"), "bars take one to three series; `data` has 5")
+  p <- social_fixture("plot")
+  expect_error(chanwe_social_plot(p[p$series == "IPC", ], "t", "s", "f", kind = "bar"),
+               "too many dates for bars \\(60; the portrait format takes 24\\)")
+  ipc <- p[p$series == "IPC", ]
+  expect_error(chanwe_social_plot(ipc, "t", "s", "f", kind = "bar", format = "desktop"), "takes 36")
+  expect_error(chanwe_social_plot(ipc, "t", "s", "f", kind = "area"), "`kind` must be \"line\" or \"bar\"")
+})
+
+test_that("one series: slate bars, the last date orange, its value in the pill", {
+  skip_without_social()
+  g <- social_bar_data(1)
+  x <- chanwe_social_plot(g, "t", "s", "f", kind = "bar")
+  expect_identical(x$chart, "bar")
+  expect_false(x$legend)
+  fills <- x$plot$data$fill
+  last <- x$plot$data$date == max(g$date)
+  expect_identical(unique(fills[last]), chanwe_tokens$plot$focus)
+  expect_true(all(fills[!last] == chanwe_tokens$plot$slate[[3]]))
+  labels <- unlist(lapply(x$plot$layers, function(l) l$aes_params$label))
+  expect_true(chanwer::chanwe_format_number(g$value[last], digits = 1, suffix = "\u00a0%") %in% labels)
+})
+
+test_that("two or three series: grouped bars, named on the bars or in a pill legend", {
+  skip_without_social()
+  d <- social_bar_data(3)
+  x <- chanwe_social_plot(d, "t", "s", "f", focus = "Estacionales", kind = "bar", format = "desktop")
+  expect_false(x$legend)
+  labels <- unlist(lapply(x$plot$layers, function(l) l$aes_params$label))
+  expect_true(all(c("General", "N\u00facleo", "Estacionales") %in% labels))
+  fills <- unique(x$plot$data$fill[x$plot$data$series == "Estacionales"])
+  expect_identical(fills, chanwe_tokens$plot$focus)
+  # negative values go below the zero line
+  expect_true(any(x$plot$data$value < 0))
+  y <- chanwe_social_plot(d, "t", "s", "f", focus = "Estacionales", kind = "bar", format = "portrait")
+  expect_true(y$legend)
+  kids <- vapply(y$grob$children, function(g) g$name, character(1))
+  expect_true(any(grepl("text", kids)))
+  path <- tempfile(fileext = ".png")
+  chanwe_social_save(y, path)
+  expect_identical(dim(png::readPNG(path))[2:1], c(1080L, 1350L))
+})
+
+test_that("a bar chart draws in every format, with its note", {
+  skip_without_social()
+  g <- social_bar_data(1)
+  fm <- chanwe_social_formats()
+  for (i in seq_len(nrow(fm))) {
+    x <- chanwe_social_plot(g, "t", "s", "f", kind = "bar", format = fm$format[i],
+                            note = list(date = g$date[which.max(g$value)], text = "m\u00e1ximo"))
+    path <- tempfile(fileext = paste0(".", fm$file[i]))
+    if (is.null(.cw_typst()) && fm$file[i] == "pdf") suppressWarnings(chanwe_social_save(x, path)) else
+      chanwe_social_save(x, path)
+    expect_true(file.exists(path), info = fm$format[i])
+  }
+})
+
+test_that("a table never shows a negative zero", {
+  skip_without_social()
+  t <- social_fixture("table")
+  last <- max(t$date)
+  t$value[t$date == last & t$series == "General"] <- -0.03
+  t$value[t$date == last & t$series == "Alimentos"] <- 2.15
+  x <- chanwe_social_table(t, "t", "s", "f", format = "desktop")
+  tb <- x$plot$data
+  expect_false(any(tb$label == "-0,0"))
+  expect_identical(tb$label[tb$date == last & tb$series == "General"], "0,0")
+  # every other value keeps the kit's rounding (half away from zero)
+  expect_identical(tb$label[tb$date == last & tb$series == "Alimentos"], "2,2")
+})
+
+test_that("golden images of bars", {
+  skip_on_cran()
+  skip_on_os(c("windows", "linux", "solaris"))
+  skip_without_social()
+  for (format in c("portrait", "desktop")) {
+    g <- social_bar_data(1)
+    x <- chanwe_social_plot(g, "La inflaci\u00f3n mensual baj\u00f3 al 2 %", "IPC, variaci\u00f3n mensual, %",
+                            "INDEC, IPC", kind = "bar", format = format, site = "radar.chanwe.ar",
+                            note = list(date = g$date[which.max(g$value)], text = "m\u00e1ximo"))
+    path <- tempfile(fileext = ".png"); chanwe_social_save(x, path)
+    expect_snapshot_file(path, name = sprintf("bar1-C-%s.png", format))
+    y <- chanwe_social_plot(social_bar_data(3), "Los estacionales, lo que m\u00e1s sube",
+                            "IPC por rubro, variaci\u00f3n mensual, %", "INDEC, IPC", focus = "Estacionales",
+                            kind = "bar", format = format, site = "radar.chanwe.ar")
+    path <- tempfile(fileext = ".png"); chanwe_social_save(y, path)
+    expect_snapshot_file(path, name = sprintf("bar3-C-%s.png", format))
+  }
+})
