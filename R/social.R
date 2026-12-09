@@ -39,21 +39,96 @@
 
 .cws_styles <- function() {
   white <- .cw_tk("pure-white")
+  ink <- .cw_tk("ink")
+  orange <- chanwe_tokens$plot$focus
   list(
-    A = list(bg = .cw_tk("surface-sunken"), card = white, card_line = .cw_tk("rule"), band = NA,
-             title = .cw_tk("ink"), sub = .cw_tk("body-fg"), eyebrow_col = .cw_tk("body-fg"), eyebrow = TRUE),
-    C = list(bg = white, card = NA, card_line = NA, band = .cw_tk("ink"),
-             title = white, sub = .cw_tk("rule-cool"), eyebrow_col = .cw_tk("rule-cool"), eyebrow = TRUE),
-    D = list(bg = white, card = NA, card_line = NA, band = NA,
-             title = .cw_tk("ink"), sub = .cw_tk("body-fg"), eyebrow_col = .cw_tk("body-fg"), eyebrow = FALSE)
+    A = list(key = "A", bg = .cw_tk("surface-sunken"), card = white, card_line = .cw_tk("rule"), band = NA,
+             title = ink, sub = .cw_tk("body-fg"), eyebrow_col = .cw_tk("body-fg"), eyebrow = TRUE,
+             texture = "none"),
+    C = list(key = "C", bg = white, card = NA, card_line = NA, band = ink,
+             title = white, sub = .cw_tk("rule-cool"), eyebrow_col = .cw_tk("rule-cool"), eyebrow = TRUE,
+             texture = "none"),
+    D = list(key = "D", bg = white, card = NA, card_line = NA, band = NA,
+             title = ink, sub = .cw_tk("body-fg"), eyebrow_col = .cw_tk("body-fg"), eyebrow = FALSE,
+             texture = "none"),
+    # full bleed on the obsidian band (brand-v2, Surfaces): ink with the dot
+    # field fading from the top-right corner and the top sheen
+    obsidian = list(key = "obsidian", bg = ink, card = NA, card_line = NA, band = NA,
+                    title = white, sub = .cw_tkd("fg-muted"), eyebrow_col = .cw_tkd("fg-subtle"), eyebrow = TRUE,
+                    texture = "band"),
+    # full bleed on orange (Radar D152, Ale's exception): every text in ink
+    orange = list(key = "orange", bg = orange, card = NA, card_line = NA, band = NA,
+                  title = ink, sub = ink, eyebrow_col = ink, eyebrow = TRUE, texture = "none")
   )
 }
 
-.cws_col <- function() {
+# A colour of the dark theme by name.
+.cw_tkd <- function(name) {
+  value <- chanwe_tokens$colors_dark[[name]]
+  if (is.null(value)) stop(sprintf("`%s` is not a dark colour in chanwe_tokens.", name), call. = FALSE)
+  value
+}
+
+# The body's colours, by role, for each style.
+.cws_col <- function(style = "C") {
   sl <- chanwe_tokens$plot$slate
-  list(focus = chanwe_tokens$plot$focus, ink = .cw_tk("ink"), body = .cw_tk("body-fg"), white = .cw_tk("pure-white"),
-       grid = .cw_tk("rule"), base = sl[[4]], hair = .cw_tk("border-cool"), tile = .cw_tk("surface-slate"),
-       others = sl[c(3, 4, 2, 5)], other_label = sl[[2]])
+  ink <- .cw_tk("ink"); white <- .cw_tk("pure-white"); orange <- chanwe_tokens$plot$focus
+  light <- list(
+    focus = orange, others = sl[c(3, 4, 2, 5)], other_label = sl[[2]],
+    bar_single = sl[[3]], bar_others = sl[c(2, 4)], bar_text = sl[c(2, 3)],
+    grid = .cw_tk("rule"), base = sl[[4]], axis = .cw_tk("body-fg"), note = .cw_tk("body-fg"), leader = ink,
+    pill_bg = ink, pill_fg = white, halo = orange, tile = .cw_tk("surface-slate"), tile_fg = ink, hi = ink,
+    hi_fg = white, row_label = ink, col_label = .cw_tk("body-fg"), hair = .cw_tk("border-cool"),
+    src_pill = orange, src_pill_fg = white, src = .cw_tk("body-fg"), site = .cw_tk("body-fg"), tab = orange,
+    key_label = ink
+  )
+  switch(style,
+    obsidian = utils::modifyList(light, list(
+      # light slates of the dark theme: 6.8-12.6:1 on ink
+      others = c(.cw_tkd("ink-fg"), .cw_tkd("neutral-700"), .cw_tkd("fg-subtle"), .cw_tkd("body-fg")),
+      other_label = .cw_tkd("body-fg"),
+      bar_single = .cw_tkd("fg-subtle"), bar_others = c(.cw_tkd("ink-fg"), .cw_tkd("neutral-700")),
+      bar_text = c(.cw_tkd("ink-fg"), .cw_tkd("neutral-700")),
+      grid = .cw_tkd("rule"), base = .cw_tkd("fg-subtle"), axis = .cw_tkd("fg-muted"), note = .cw_tkd("fg-muted"),
+      leader = .cw_tkd("fg-muted"), pill_bg = white, pill_fg = ink, tile = .cw_tkd("canvas"), tile_fg = white,
+      hi = white, hi_fg = ink, row_label = white, col_label = .cw_tkd("fg-muted"), hair = .cw_tkd("border-cool"),
+      src = .cw_tkd("fg-muted"), site = .cw_tkd("fg-muted"), key_label = white
+    )),
+    orange = utils::modifyList(light, list(
+      focus = ink, others = c(white, .cw_alpha(white, 0.7), .cw_alpha(ink, 0.45), .cw_alpha(white, 0.5)),
+      other_label = ink, bar_single = white, bar_others = c(white, .cw_alpha(white, 0.6)),
+      bar_text = c(ink, ink), grid = .cw_alpha(ink, 0.15), base = .cw_alpha(ink, 0.55), axis = ink, note = ink,
+      leader = ink, pill_bg = ink, pill_fg = white, halo = ink, tile = .cw_alpha(white, 0.25), tile_fg = ink,
+      hi = ink, hi_fg = white, row_label = ink, col_label = ink, hair = .cw_alpha(ink, 0.25), src_pill = ink,
+      src_pill_fg = white, src = ink, site = ink, tab = ink, key_label = ink
+    )),
+    light
+  )
+}
+
+# The obsidian band's texture (brand-v2, Surfaces): the top sheen, white
+# fading from 5 % to nothing over the top third, and the dot field, one dot
+# of `dots.size` every `dots.step` CSS px, drawn at twice that in image px
+# (a 1080 px image is seen about 390 CSS px wide on a phone, so 1 px would
+# vanish) and scaled with the format, white at 5 % (`dots.on-ink`) in the
+# top-right corner, gone 70 % of the way across (`dots.fade-reach`).
+.cws_band_texture <- function(W, H, k) {
+  white <- .cw_tk("pure-white")
+  # the sheen as one raster column, so it fades without seams
+  ramp <- .cw_alpha(white, 0.05 * (1 - seq(0, 1, length.out = 64)))
+  sheen <- list(grid::rasterGrob(matrix(ramp, ncol = 1), x = 0, y = H, width = W, height = H / 3,
+                                 just = c(0, 1), default.units = "native", interpolate = TRUE))
+  step <- chanwe_tokens$dots$step * 2 * k
+  size <- chanwe_tokens$dots$size * 2 * k
+  xs <- seq(step / 2, W, by = step); ys <- seq(H - step / 2, 0, by = -step)
+  grid_xy <- expand.grid(x = xs, y = ys)
+  reach <- 0.7 * sqrt(W^2 + H^2)
+  dist <- sqrt((W - grid_xy$x)^2 + (H - grid_xy$y)^2)
+  a <- 0.05 * pmax(0, 1 - dist / reach)
+  keep <- a > 0.004
+  dots <- grid::circleGrob(grid_xy$x[keep], grid_xy$y[keep], r = size / 2, default.units = "native",
+                           gp = grid::gpar(fill = .cw_alpha(white, round(a[keep] * 255) / 255), col = NA))
+  grid::gTree(children = do.call(grid::gList, c(sheen, list(dots))), name = "chanwe_social_band")
 }
 
 .cws_title_family <- function() {
@@ -123,8 +198,8 @@ chanwe_social_formats <- function() {
     stop(sprintf("%s(): unknown `format` \"%s\"; use one of %s.", fn, paste(format, collapse = ", "),
                  paste(names(.cws_formats), collapse = ", ")), call. = FALSE)
   }
-  if (!is.character(style) || length(style) != 1L || !style %in% c("A", "C", "D")) {
-    stop(sprintf("%s(): unknown `style` \"%s\"; use \"C\" (the default), \"A\" or \"D\".", fn,
+  if (!is.character(style) || length(style) != 1L || !style %in% c("A", "C", "D", "obsidian", "orange")) {
+    stop(sprintf("%s(): unknown `style` \"%s\"; use \"C\" (the default), \"A\", \"D\", \"obsidian\" or \"orange\".", fn,
                  paste(style, collapse = ", ")), call. = FALSE)
   }
   chanwe_require_package("ragg")
@@ -205,7 +280,7 @@ chanwe_social_formats <- function() {
 .cws_frame <- function(f, s, title, subtitle, source, eyebrow, site, legend = NULL) {
   W <- f$w; H <- f$h; M <- f$m; k <- f$k; inner <- W - 2 * M
   tf <- .cws_title_family()
-  col <- .cws_col()
+  col <- .cws_col(s$key)
   hd <- .cws_fit_header(title, subtitle, eyebrow, f, s, inner, tf)
   band <- !is.na(s$band)
   foot <- f$bottom + M * 0.8 + f$src
@@ -226,7 +301,7 @@ chanwe_social_formats <- function() {
       g[[paste0("key_label", i)]] <- grid::textGrob(lab, x + f$axis * 1.7, ly, just = c(0, 0.5),
                                                     default.units = "native",
                                                     gp = grid::gpar(fontfamily = "Satoshi", fontface = "bold",
-                                                                    fontsize = f$axis, col = col$ink))
+                                                                    fontsize = f$axis, col = col$key_label))
       x <- x + f$axis * 1.7 + .cws_tw(lab, "Satoshi", f$axis, "bold") + f$axis * 1.4
     }
     body_top <- body_top - f$axis * 1.8
@@ -234,6 +309,7 @@ chanwe_social_formats <- function() {
   head_bottom <- f$top + hd$h + (if (band) 44 * k else 0)
   g$bg <- grid::rectGrob(0, 0, W, H, just = c(0, 0), default.units = "native",
                          gp = grid::gpar(fill = s$bg, col = NA))
+  if (identical(s$texture, "band")) g$texture <- .cws_band_texture(W, H, k)
   if (band) {
     g$band <- grid::rectGrob(0, H, W, head_bottom, just = c(0, 1), default.units = "native",
                              gp = grid::gpar(fill = s$band, col = NA))
@@ -244,7 +320,7 @@ chanwe_social_formats <- function() {
                                   gp = grid::gpar(fill = s$card, col = s$card_line, lwd = 1.5 * k))
   }
   g$tab <- grid::rectGrob(M, H, 84 * k, 12 * k, just = c(0, 1), default.units = "native",
-                          gp = grid::gpar(fill = col$focus, col = NA))
+                          gp = grid::gpar(fill = col$tab, col = NA))
   y <- H - f$top
   if (s$eyebrow && !is.null(eyebrow)) {
     g$eyebrow <- grid::textGrob(.cws_txt(toupper(eyebrow), f), M, y, just = c(0, 1), default.units = "native",
@@ -270,14 +346,14 @@ chanwe_social_formats <- function() {
   pill <- "FUENTE"; ps <- f$src * 0.85
   pw <- .cws_tw(pill, "JetBrains Mono", ps) + f$src * 1.2
   g$pill <- grid::roundrectGrob(nat(M), nat(foot), nat(pw), nat(f$src * 1.55), just = c(0, 0.5),
-                                r = grid::unit(f$src * 0.78, "pt"), gp = grid::gpar(fill = col$focus, col = NA))
+                                r = grid::unit(f$src * 0.78, "pt"), gp = grid::gpar(fill = col$src_pill, col = NA))
   g$pill_text <- grid::textGrob(pill, M + pw / 2, foot, just = c(0.5, 0.5), default.units = "native",
-                                gp = grid::gpar(fontfamily = "JetBrains Mono", fontsize = ps, col = col$white))
+                                gp = grid::gpar(fontfamily = "JetBrains Mono", fontsize = ps, col = col$src_pill_fg))
   site_w <- 0
   if (!is.null(site)) {
     site_w <- .cws_tw(site, "JetBrains Mono", f$src) + f$src
     g$site <- grid::textGrob(.cws_txt(site, f), W - M, foot, just = c(1, 0.5), default.units = "native",
-                             gp = grid::gpar(fontfamily = "JetBrains Mono", fontsize = f$src, col = col$body))
+                             gp = grid::gpar(fontfamily = "JetBrains Mono", fontsize = f$src, col = col$site))
   }
   room <- inner - pw - f$src * 0.6 - site_w
   src_size <- f$src
@@ -288,9 +364,9 @@ chanwe_social_formats <- function() {
     src <- paste0(trimws(src), "\u2026")
   }
   g$source <- grid::textGrob(.cws_txt(src, f), M + pw + f$src * 0.6, foot, just = c(0, 0.5), default.units = "native",
-                             gp = grid::gpar(fontfamily = "Satoshi", fontsize = src_size, col = col$body))
+                             gp = grid::gpar(fontfamily = "Satoshi", fontsize = src_size, col = col$src))
   usable <- H - f$safe_top - f$safe_bottom
-  list(grobs = g, body = c(x = M, y = body_bot, w = inner, h = body_top - body_bot),
+  list(grobs = g, col = col, body = c(x = M, y = body_bot, w = inner, h = body_top - body_bot),
        layout = list(header = hd$frac,
                      body = (H - head_bottom - rule) / usable,
                      title_lines = length(hd$ttl), title_size = hd$title, subtitle_size = hd$sub_size))
@@ -311,8 +387,8 @@ chanwe_social_formats <- function() {
                           width = grid::unit(b[["w"]], "native"), height = grid::unit(b[["h"]], "native"),
                           just = c(0, 0), name = "chanwe_social_body")
   g <- fr$grobs
-  kids <- c(g[intersect(c("bg", "band", "card"), names(g))], list(body = gt),
-            g[setdiff(names(g), c("bg", "band", "card"))])
+  kids <- c(g[intersect(c("bg", "texture", "band", "card"), names(g))], list(body = gt),
+            g[setdiff(names(g), c("bg", "texture", "band", "card"))])
   tree <- grid::gTree(children = do.call(grid::gList, unname(kids)), name = "chanwe_social",
                       vp = grid::viewport(xscale = c(0, W), yscale = c(0, H), name = "chanwe_social_canvas"))
   structure(list(grob = tree, plot = body, width = W, height = H, unit = f$unit, file = f$type, format = format,
@@ -381,7 +457,7 @@ format.chanwe_social <- function(x, ...) {
 }
 
 .cws_plot_body <- function(d, focus, note, unit, f, fr) {
-  col <- .cws_col()
+  col <- fr$col
   k <- f$k
   series <- unique(d$series)
   others <- setdiff(series, focus)
@@ -450,9 +526,9 @@ format.chanwe_social <- function(x, ...) {
     sg <- if (side == "right") 1 else -1
     note_layer <- list(
       ggplot2::annotate("segment", x = Xi(nx + sg * g0), xend = Xi(nx + sg * g1), y = nv, yend = nv,
-                        colour = col$ink, linewidth = 1.5 * k / 2.13),
+                        colour = col$leader, linewidth = 1.5 * k / 2.13),
       ggplot2::annotate("text", x = Xi(nx + sg * g2), y = nv, label = ntxt, hjust = if (sg > 0) 0 else 1,
-                        vjust = 0.5, colour = col$body, size = f$note, size.unit = "pt", lineheight = 0.95,
+                        vjust = 0.5, colour = col$note, size = f$note, size.unit = "pt", lineheight = 0.95,
                         family = "Cormorant Garamond", fontface = "italic")
     )
   }
@@ -526,11 +602,11 @@ format.chanwe_social <- function(x, ...) {
   p <- p + ggplot2::geom_line(data = fd, colour = col$focus, linewidth = 7 * k / 2.13, lineend = "round",
                               linejoin = "round") +
     label_layer + note_layer +
-    ggplot2::annotate("point", x = last$date, y = last$value, colour = col$focus, alpha = 0.18, size = dot * 2.2) +
-    ggplot2::annotate("point", x = last$date, y = last$value, colour = col$focus, size = dot) +
+    ggplot2::annotate("point", x = last$date, y = last$value, colour = col$halo, alpha = 0.18, size = dot * 2.2) +
+    ggplot2::annotate("point", x = last$date, y = last$value, colour = col$halo, size = dot) +
     ggplot2::annotate("label", x = Xi(mean(pb[1:2])), y = Yi(mean(pb[3:4])), label = pill_txt, hjust = 0.5,
                       vjust = 0.5, family = "Satoshi", fontface = "bold", size = f$label, size.unit = "pt",
-                      fill = col$ink, colour = col$white, border.colour = NA, label.r = grid::unit(6 * k, "pt"),
+                      fill = col$pill_bg, colour = col$pill_fg, border.colour = NA, label.r = grid::unit(6 * k, "pt"),
                       label.padding = grid::unit(pad, "pt")) +
     ggplot2::scale_y_continuous(breaks = br, labels = ylab) +
     ggplot2::scale_x_date(breaks = xbr, labels = function(x) .cws_txt(label_chanwe_period("M")(x), f)) +
@@ -538,9 +614,9 @@ format.chanwe_social <- function(x, ...) {
     ggplot2::labs(x = NULL, y = NULL) +
     ggplot2::theme_void(base_family = "Satoshi") +
     ggplot2::theme(
-      axis.text.y = ggplot2::element_text(size = f$axis, colour = col$body, hjust = 0,
+      axis.text.y = ggplot2::element_text(size = f$axis, colour = col$axis, hjust = 0,
                                           margin = ggplot2::margin(r = 14 * k)),
-      axis.text.x = ggplot2::element_text(size = f$axis, colour = col$body, margin = ggplot2::margin(t = 12 * k)),
+      axis.text.x = ggplot2::element_text(size = f$axis, colour = col$axis, margin = ggplot2::margin(t = 12 * k)),
       plot.margin = ggplot2::margin(0, 0, 0, 0)
     )
   p
@@ -555,7 +631,7 @@ format.chanwe_social <- function(x, ...) {
 # bars where the name clears every bar, or, when no such spot exists for every
 # name, the frame draws a pill legend under the header (`legend` returned).
 .cws_bar_body <- function(d, focus, note, unit, f, fr, legend = FALSE) {
-  col <- .cws_col()
+  col <- fr$col
   sl <- chanwe_tokens$plot$slate
   k <- f$k
   d <- d[is.finite(d$value), , drop = FALSE]
@@ -564,9 +640,9 @@ format.chanwe_social <- function(x, ...) {
   dates <- sort(unique(d$date))
   # colours: one series is slate with the last date orange; more, the focus orange and the others slate
   others <- setdiff(series, focus)
-  fill_of <- stats::setNames(c(col$focus, c(sl[[2]], sl[[4]])[seq_along(others)]), c(focus, others))
-  text_of <- stats::setNames(c(col$focus, c(sl[[2]], sl[[3]])[seq_along(others)]), c(focus, others))
-  d$fill <- if (ns == 1L) ifelse(d$date == max(dates), col$focus, sl[[3]]) else unname(fill_of[d$series])
+  fill_of <- stats::setNames(c(col$focus, col$bar_others[seq_along(others)]), c(focus, others))
+  text_of <- stats::setNames(c(col$focus, col$bar_text[seq_along(others)]), c(focus, others))
+  d$fill <- if (ns == 1L) ifelse(d$date == max(dates), col$focus, col$bar_single) else unname(fill_of[d$series])
   # geometry in days: a group per date, a bar per series
   step <- if (length(dates) > 1L) stats::median(as.numeric(diff(dates))) else 30
   group <- 0.78 * step
@@ -635,16 +711,16 @@ format.chanwe_social <- function(x, ...) {
     ly <- Yi(nt + sgn * g0)
     note_layer <- if (side == "above") {
       list(ggplot2::annotate("segment", x = Xi(nx), xend = Xi(nx), y = ly, yend = Yi(nt + sgn * g1),
-                             colour = col$ink, linewidth = 1.5 * k / 2.13),
+                             colour = col$leader, linewidth = 1.5 * k / 2.13),
            ggplot2::annotate("text", x = Xi(nx), y = Yi(mean(nb[3:4])), label = ntxt, hjust = 0.5, vjust = 0.5,
-                             colour = col$body, size = f$note, size.unit = "pt", lineheight = 0.95,
+                             colour = col$note, size = f$note, size.unit = "pt", lineheight = 0.95,
                              family = "Cormorant Garamond", fontface = "italic"))
     } else {
       dir <- if (side == "right") 1 else -1
       list(ggplot2::annotate("segment", x = Xi(nx + dir * g0), xend = Xi(nx + dir * g1), y = ly, yend = ly,
-                             colour = col$ink, linewidth = 1.5 * k / 2.13),
+                             colour = col$leader, linewidth = 1.5 * k / 2.13),
            ggplot2::annotate("text", x = Xi(nx + dir * (g1 + g0)), y = ly, label = ntxt,
-                             hjust = if (dir > 0) 0 else 1, vjust = 0.5, colour = col$body, size = f$note,
+                             hjust = if (dir > 0) 0 else 1, vjust = 0.5, colour = col$note, size = f$note,
                              size.unit = "pt", lineheight = 0.95, family = "Cormorant Garamond",
                              fontface = "italic"))
     }
@@ -688,7 +764,7 @@ format.chanwe_social <- function(x, ...) {
     label_layer + note_layer +
     ggplot2::annotate("label", x = as.Date(Xi(mean(pb[1:2])), origin = "1970-01-01"), y = Yi(mean(pb[3:4])),
                       label = pill_txt, hjust = 0.5, vjust = 0.5, family = "Satoshi", fontface = "bold",
-                      size = f$label, size.unit = "pt", fill = col$ink, colour = col$white, border.colour = NA,
+                      size = f$label, size.unit = "pt", fill = col$pill_bg, colour = col$pill_fg, border.colour = NA,
                       label.r = grid::unit(6 * k, "pt"), label.padding = grid::unit(pad, "pt")) +
     ggplot2::scale_y_continuous(breaks = br, labels = ylab) +
     ggplot2::scale_x_date(breaks = ticks, labels = function(x) .cws_txt(label_chanwe_period("M")(x), f)) +
@@ -697,9 +773,9 @@ format.chanwe_social <- function(x, ...) {
     ggplot2::labs(x = NULL, y = NULL) +
     ggplot2::theme_void(base_family = "Satoshi") +
     ggplot2::theme(
-      axis.text.y = ggplot2::element_text(size = f$axis, colour = col$body, hjust = 0,
+      axis.text.y = ggplot2::element_text(size = f$axis, colour = col$axis, hjust = 0,
                                           margin = ggplot2::margin(r = 14 * k)),
-      axis.text.x = ggplot2::element_text(size = f$axis, colour = col$body, margin = ggplot2::margin(t = 12 * k)),
+      axis.text.x = ggplot2::element_text(size = f$axis, colour = col$axis, margin = ggplot2::margin(t = 12 * k)),
       plot.margin = ggplot2::margin(0, 0, 0, 0)
     )
   list(plot = p, legend = NULL)
@@ -852,7 +928,7 @@ chanwe_social_table <- function(data, title, subtitle, source, unit = "%", highl
 }
 
 .cws_table_body <- function(d, highlight, f, fr) {
-  col <- .cws_col()
+  col <- fr$col
   k <- f$k
   months <- sort(unique(d$date), decreasing = TRUE)
   months <- sort(months[seq_len(min(length(months), f$months))])
@@ -888,16 +964,16 @@ chanwe_social_table <- function(data, title, subtitle, source, unit = "%", highl
     ggplot2::geom_tile(ggplot2::aes(fill = .data$top), width = 0.92, height = 0.86) +
     ggplot2::geom_text(ggplot2::aes(label = .data$label, colour = .data$top), family = "Satoshi",
                        fontface = "bold", size = size, size.unit = "pt") +
-    ggplot2::scale_fill_manual(values = c(`FALSE` = col$tile, `TRUE` = col$ink), guide = "none") +
-    ggplot2::scale_colour_manual(values = c(`FALSE` = col$ink, `TRUE` = col$white), guide = "none") +
+    ggplot2::scale_fill_manual(values = c(`FALSE` = col$tile, `TRUE` = col$hi), guide = "none") +
+    ggplot2::scale_colour_manual(values = c(`FALSE` = col$tile_fg, `TRUE` = col$hi_fg), guide = "none") +
     ggplot2::scale_x_discrete(position = "top") +
     ggplot2::scale_y_discrete(labels = function(x) .cws_txt(x, f)) +
     ggplot2::labs(x = NULL, y = NULL) +
     ggplot2::theme_void(base_family = "Satoshi") +
     ggplot2::theme(
-      axis.text.y = ggplot2::element_text(size = min(f$axis * 1.1, row_px * 0.4), colour = col$ink, hjust = 0,
+      axis.text.y = ggplot2::element_text(size = min(f$axis * 1.1, row_px * 0.4), colour = col$row_label, hjust = 0,
                                           lineheight = 0.95, margin = ggplot2::margin(r = 18 * k)),
-      axis.text.x.top = ggplot2::element_text(size = f$axis, colour = col$body, margin = ggplot2::margin(b = 12 * k)),
+      axis.text.x.top = ggplot2::element_text(size = f$axis, colour = col$col_label, margin = ggplot2::margin(b = 12 * k)),
       plot.margin = ggplot2::margin(0, 0, 0, 0)
     )
 }
