@@ -94,7 +94,8 @@ test_that("chanwe_social_save() refuses an extension the format does not write",
 test_that("every format, style and kind draws and saves at its size", {
   skip_without_social()
   fm <- chanwe_social_formats()
-  for (i in seq_len(nrow(fm))) for (style in c("A", "C", "D")) for (kind in c("plot", "table")) {
+  for (i in seq_len(nrow(fm))) for (style in c("A", "C", "D", "obsidian", "orange"))
+    for (kind in c("plot", "table")) {
     info <- paste(kind, fm$format[i], style)
     x <- social_make(kind, fm$format[i], style)
     expect_s3_class(x, "chanwe_social")
@@ -106,7 +107,7 @@ test_that("every format, style and kind draws and saves at its size", {
     expect_gte(x$layout$body, 0.64)
     path <- tempfile(fileext = paste0(".", fm$file[i]))
     if (fm$file[i] == "png") {
-      chanwe_social_save(x, path)
+      chanwe_social_save(x, path, scale = 1)
       img <- png::readPNG(path)
       expect_identical(dim(img)[2:1], as.integer(c(fm$width[i], fm$height[i])), info = info)
     } else {
@@ -140,8 +141,10 @@ test_that("the plot reads the data: focus, last-value pill, labels and Spanish n
   labels <- unlist(lapply(x$plot$layers, function(l) l$aes_params$label))
   expect_true("33,1\u00a0%" %in% labels)
   expect_true(all(c("IPC", "N\u00facleo") %in% labels))
-  b <- ggplot2::ggplot_build(x$plot)
-  expect_identical(b$layout$panel_params[[1]]$y$get_labels()[1:2], c("0\u00a0%", "100\u00a0%"))
+  # y labels on the gridlines, the unit only on the top one
+  expect_identical(x$axes$y, c("0", "100", "200", "300\u00a0%"))
+  expect_identical(x$axes$breaks, c(0, 100, 200, 300))
+  expect_identical(x$axes$x, c("2022", "2023", "2024", "2025", "2026"))
   # one series: no name on the line
   d <- social_fixture("plot")
   y <- chanwe_social_plot(d[d$series == "IPC", ], "t", "s", "f")
@@ -175,7 +178,7 @@ test_that("golden images of the screen formats", {
   for (format in c("portrait", "story", "square", "desktop")) for (style in c("A", "C", "D"))
     for (kind in c("plot", "table")) {
       path <- tempfile(fileext = ".png")
-      chanwe_social_save(social_make(kind, format, style), path)
+      chanwe_social_save(social_make(kind, format, style), path, scale = 1)
       expect_snapshot_file(path, name = sprintf("%s-%s-%s.png", kind, style, format))
     }
 })
@@ -229,7 +232,7 @@ test_that("two or three series: grouped bars, named on the bars or in a pill leg
   kids <- vapply(y$grob$children, function(g) g$name, character(1))
   expect_true(any(grepl("text", kids)))
   path <- tempfile(fileext = ".png")
-  chanwe_social_save(y, path)
+  chanwe_social_save(y, path, scale = 1)
   expect_identical(dim(png::readPNG(path))[2:1], c(1080L, 1350L))
 })
 
@@ -270,12 +273,69 @@ test_that("golden images of bars", {
     x <- chanwe_social_plot(g, "La inflaci\u00f3n mensual baj\u00f3 al 2 %", "IPC, variaci\u00f3n mensual, %",
                             "INDEC, IPC", kind = "bar", format = format, site = "radar.chanwe.ar",
                             note = list(date = g$date[which.max(g$value)], text = "m\u00e1ximo"))
-    path <- tempfile(fileext = ".png"); chanwe_social_save(x, path)
+    path <- tempfile(fileext = ".png"); chanwe_social_save(x, path, scale = 1)
     expect_snapshot_file(path, name = sprintf("bar1-C-%s.png", format))
     y <- chanwe_social_plot(social_bar_data(3), "Los estacionales, lo que m\u00e1s sube",
                             "IPC por rubro, variaci\u00f3n mensual, %", "INDEC, IPC", focus = "Estacionales",
                             kind = "bar", format = format, site = "radar.chanwe.ar")
-    path <- tempfile(fileext = ".png"); chanwe_social_save(y, path)
+    path <- tempfile(fileext = ".png"); chanwe_social_save(y, path, scale = 1)
     expect_snapshot_file(path, name = sprintf("bar3-C-%s.png", format))
   }
+})
+
+# -- the full-bleed styles, the axes and the scale ------------------------------------------------------
+
+test_that("golden images of the full-bleed styles", {
+  skip_on_cran()
+  skip_on_os(c("windows", "linux", "solaris"))
+  skip_without_social()
+  for (style in c("obsidian", "orange")) {
+    for (kind in c("plot", "table")) {
+      path <- tempfile(fileext = ".png")
+      chanwe_social_save(social_make(kind, "portrait", style), path, scale = 1)
+      expect_snapshot_file(path, name = sprintf("%s-%s-portrait.png", kind, style))
+    }
+    g <- social_bar_data(1)
+    x <- chanwe_social_plot(g, "La inflaci\u00f3n mensual baj\u00f3 al 2 %", "IPC, variaci\u00f3n mensual, %",
+                            "INDEC, IPC", kind = "bar", style = style, site = "radar.chanwe.ar")
+    path <- tempfile(fileext = ".png"); chanwe_social_save(x, path, scale = 1)
+    expect_snapshot_file(path, name = sprintf("bar1-%s-portrait.png", style))
+  }
+})
+
+test_that("the y axis takes 4 or 5 nice gridlines, zero when the data sit near it", {
+  br <- chanwer:::.cws_ybreaks
+  expect_identical(br(33, 289), c(0, 100, 200, 300))
+  expect_identical(br(80, 120), c(80, 90, 100, 110, 120))
+  expect_identical(br(-1.2, 5.5, bars = TRUE), c(-2, 0, 2, 4, 6))
+  for (r in list(c(1, 7), c(-30, 12), c(0.2, 0.9), c(1000, 4800))) {
+    b <- br(r[1], r[2])
+    expect_true(length(b) %in% 4:5, info = paste(r, collapse = " "))
+    expect_true(min(b) <= r[1] && max(b) >= r[2], info = paste(r, collapse = " "))
+  }
+  expect_identical(chanwer:::.cws_minus(c("-2", "3", "-0,5")), c("\u22122", "3", "\u22120,5"))
+})
+
+test_that("the x axis shows years, quarters or months by the window", {
+  xt <- chanwer:::.cws_xticks
+  long <- xt(as.Date("2021-11-01"), as.Date("2026-10-01"), 5)
+  expect_identical(long$labels, c("2022", "2023", "2024", "2025", "2026"))
+  mid <- xt(as.Date("2025-01-01"), as.Date("2026-10-01"), 5)
+  expect_identical(mid$labels, c("ene-25", "jul", "ene-26", "jul"))
+  short <- xt(as.Date("2026-01-01"), as.Date("2026-10-01"), 6)
+  expect_lte(length(short$labels), 6L)
+  expect_identical(short$labels[1], "ene-26")
+})
+
+test_that("chanwe_social_save() writes PNGs at twice the size by default, the layout unchanged", {
+  skip_without_social()
+  x <- social_make("plot", "portrait", "C")
+  path <- tempfile(fileext = ".png")
+  chanwe_social_save(x, path)
+  expect_identical(dim(png::readPNG(path))[2:1], c(2160L, 2700L))
+  chanwe_social_save(x, path, scale = 1.5)
+  expect_identical(dim(png::readPNG(path))[2:1], c(1620L, 2025L))
+  for (bad in list(0, -1, 5, NA_real_, "2", c(1, 2)))
+    expect_error(chanwe_social_save(x, path, scale = bad), "`scale` must be")
+  unlink(path)
 })
