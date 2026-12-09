@@ -1,5 +1,20 @@
 # chanwer (development version)
 
+- **Templates for social media, screens and print** (Radar Task 311, decisions D145–D151): `chanwe_social_plot()`
+  and `chanwe_social_table()` draw dated series or the latest months of a few series as a finished image in the
+  Chanwe frame: an orange tab, a header that states the finding (an optional mono eyebrow, a title in one or two
+  balanced lines with a no-break space before «%», the subtitle), the chart or table, and a footer (a hairline, the
+  source after an orange «FUENTE» pill, an optional `site` in mono on the right). Six formats
+  (`chanwe_social_formats()`): `portrait` 1080 × 1350 (default), `story` 1080 × 1920 (top 170 px and bottom 200 px
+  kept clear for Instagram), `square` 1080 × 1080, `desktop` 1920 × 1080, and the A4 pages `print` and
+  `print_landscape`; three styles: `C` (default, an ink header band), `A` (a white card on a light ground), `D`
+  (bare). The header keeps to 25 % of the height (the title shrinks, then the subtitle, and a warning says when it
+  still does not fit). Plots: one orange focus, the others slate, each series named where its name clears the
+  lines, the last value in an ink pill with a halo dot, at most one italic note with a leader, Spanish numbers,
+  months as `oct-26` or years. Tables: rows are series, columns the latest months (4 to 10 by format), each
+  month's top (or bottom) value in ink with white bold figures. `chanwe_social_save()` writes a PNG at the exact
+  pixel size through ragg, or a vector A4 PDF with the brand fonts embedded (the `chanwe_save()` route).
+
 - Releases are made on Forgejo (block B, Ale 2026-12-09: the desktop app downloads every component from a Forgejo release): `scripts/release.sh` makes the release on `git.chanwe.ar` with `tea release create` (the notes, `chanwer-vX.Y.Z.zip`, `chanwer-catalogue-vX.Y.Z.zip` and, new, each zip's `.sha256`), checks every file is there, then makes the GitHub copy. A failed Forgejo step stops the release.
 - Moved to Forgejo (2026-12-09): the original is `git.chanwe.ar/chanwe-ar/chanwer`, GitHub keeps a read-only copy; pull requests run `.forgejo/workflows/gate.yml` (`R CMD check`). `scripts/release.sh` waits for the tag to reach GitHub, then makes the release there (`-R chanwe-ar/chanwer`).
 
