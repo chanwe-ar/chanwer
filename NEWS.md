@@ -1,4 +1,4 @@
-# chanwer (development version)
+# chanwer 3.7.0
 
 - **Templates for social media, screens and print** (Radar Task 311, decisions D145–D151): `chanwe_social_plot()`
   and `chanwe_social_table()` draw dated series or the latest months of a few series as a finished image in the
