@@ -46,6 +46,12 @@ reference:
       - label_chanwe_number
       - chanwe_figure
       - chanwe_save
+  - title: Social and Print Templates
+    contents:
+      - chanwe_social_plot
+      - chanwe_social_table
+      - chanwe_social_save
+      - chanwe_social_formats
   - title: Typst Tables
     contents:
       - chanwe_kbl

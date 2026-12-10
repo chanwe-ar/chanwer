@@ -8,7 +8,7 @@ comes from the hub's tokens (`chanwe-brandbook`), never from a hex written in th
 formats) and in R analysis. CHANWE Espacios ships it pinned in its downloads menu.
 
 **Where it runs.** On the machine of whoever writes the report; it is not a service. It is published as a
-GitHub release (`chanwer-vX.Y.Z.zip`).
+release on Forgejo, with a copy on GitHub (`chanwer-vX.Y.Z.zip`).
 
 ## Install and try it
 

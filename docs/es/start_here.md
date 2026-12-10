@@ -8,8 +8,8 @@ escrito en el código.
 **Quién lo usa.** El equipo, en los informes de Quarto (formatos `chanwe-report-typst` y `chanwe-brand-html` de
 chanwe-brand) y en los análisis en R. CHANWE Espacios lo entrega fijado en su menú de descargas.
 
-**Dónde corre.** En la máquina de quien escribe el informe; no es un servicio. Se publica como release de GitHub
-(`chanwer-vX.Y.Z.zip`).
+**Dónde corre.** En la máquina de quien escribe el informe; no es un servicio. Se publica como release en Forgejo,
+con copia en GitHub (`chanwer-vX.Y.Z.zip`).
 
 ## Instalar y probar
 

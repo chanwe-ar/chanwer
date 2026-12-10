@@ -40,4 +40,5 @@
 ^docs$
 ^site$
 ^chanwer-showcase.*$
-^graphify-out$
+^\.forgejo$
+^ELEPHANT\.md$
