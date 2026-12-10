@@ -42,3 +42,8 @@
 ^chanwer-showcase.*$
 ^\.forgejo$
 ^ELEPHANT\.md$
+^START_HERE\.md$
+^HOW-TO\.md$
+^TO-DO\.md$
+^DECISIONS\.md$
+^CHANGELOG\.md$

@@ -61,3 +61,4 @@
 2026-11-07 10:53 : Tables, option : signed pills, ink rule on total, real compact density — @alejandro.abraham
 2026-11-07 11:02 : chart's frame: obsidian eyebrow band with stamp, pane surface, pill legend — @alejandro.abraham
 2026-11-07 13:17 : One pill legend, two-column KPI header, white stamp pill; pane on ggplot2 4.0 — @alejandro.abraham
+2026-12-10 05:00 : The six root files written (START_HERE, HOW-TO, TO-DO, DECISIONS, CHANGELOG; package history stays in NEWS.md), all in .Rbuildignore so R CMD check stays at 0 notes — @alejandro.abraham
