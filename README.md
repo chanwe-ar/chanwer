@@ -49,6 +49,13 @@ devtools::install(".")
 - **Exports with the fonts inside**: `chanwe_save()` writes SVG with the brand
   fonts embedded, and PDF through Typst (`typst` or `quarto typst`) with the
   text as text and every brand font embedded.
+- **Images for social media, screens and print** (development version):
+  `chanwe_social_plot()` and `chanwe_social_table()` draw a finished image in
+  the Chanwe frame (orange tab, header that states the finding, chart or table,
+  a footer with the source after an orange «FUENTE» pill) for Instagram
+  (`portrait` 1080 × 1350, `story`, `square`), a screen (`desktop`, 16:9) or an
+  A4 page (`print`, `print_landscape`, vector PDF). See
+  [Social and print templates](#social-and-print-templates).
 - **Interactive builders**: the same charts on highcharter, for HTML: `chanwe_hc_bars()`, `chanwe_hc_lines()`,
   `chanwe_hc_area()`, `chanwe_hc_scatter()`, `chanwe_hc_heatmap()` and `chanwe_hc_stack()`. Header arguments
   (`title`, `subtitle`, `eyebrow`, `caption`) go straight in. Docs: `docs/es/guide.md`, `docs/en/guide.md`.
@@ -289,6 +296,55 @@ For crisp output use a systemfonts-aware device:
 ```r
 knitr::opts_chunk$set(dev = "ragg_png")
 ```
+
+## Social and print templates
+
+`chanwe_social_plot()` and `chanwe_social_table()` take long data (`date`,
+`series`, `value`) and return a finished image: the orange tab, the header
+(an optional mono eyebrow, the title that states the finding, the subtitle with
+the measure, unit and period), the body, and a footer with the source after an
+orange «FUENTE» pill and an optional site on the right. The header keeps to
+25 % of the height; type is sized for a phone (at 1080 px wide the title is
+52 px or more).
+
+```r
+d <- data.frame(
+  date = rep(seq(as.Date("2024-01-01"), by = "month", length.out = 24), 2),
+  series = rep(c("IPC", "N\u00facleo"), each = 24),
+  value = c(seq(250, 30, length.out = 24), seq(260, 28, length.out = 24))
+)
+x <- chanwe_social_plot(
+  d, title = "La inflaci\u00f3n baj\u00f3 al 30 %",
+  subtitle = "IPC y n\u00facleo, variaci\u00f3n interanual, %",
+  source = "INDEC, IPC", note = list(date = as.Date("2024-01-01"), text = "pico"),
+  format = "portrait", style = "C", site = "radar.chanwe.ar"
+)
+chanwe_social_save(x, "inflacion.png")       # 2160 x 2700 PNG (scale = 2)
+chanwe_social_save(chanwe_social_plot(d, "T\u00edtulo", "Subt\u00edtulo", "INDEC", format = "print"),
+                   "inflacion.pdf")             # A4 vector PDF, fonts embedded
+chanwe_social_formats()                       # the six canvases
+```
+
+- **Formats**: `portrait` (1080 × 1350, default), `story` (1080 × 1920, the
+  top 170 px and the bottom 200 px kept clear), `square` (1080 × 1080),
+  `desktop` (1920 × 1080), `print` and `print_landscape` (A4, PDF).
+- **Styles**: `"C"` (default: an ink header band, white title), `"A"` (light
+  ground, the chart on a white card), `"D"` (bare, no eyebrow), and two
+  full-bleed grounds: `"obsidian"` (ink with the dot field) and `"orange"`
+  (orange, everything in ink, the other series white).
+- **Axes**: y labels on their gridlines at the left edge, the unit only on the
+  top one, 4 or 5 gridlines, a true minus; ticks under the baseline with years,
+  quarters or months by the window.
+- **Sharp files**: `chanwe_social_save()` writes PNGs at twice the format's
+  size by default (`scale = 2`, a portrait at 2160 × 2700) with the same
+  layout; `scale = 1` writes the format's own size.
+- **Lines or bars**: `kind = "line"` (default) or `"bar"`: one series as slate
+  bars with the last date orange, or two or three grouped by date (the focus
+  orange); bars take at most 24 dates (36 on desktop and print).
+- **Grammar**: one orange focus series, the rest slate; each series named on
+  its line (no legend); the last value in an ink pill with a halo dot; at most
+  one italic note with a leader; Spanish numbers. Tables show the latest
+  months (4 to 10 by format) and set each month's top value in ink.
 
 ## Typst Tables
 
