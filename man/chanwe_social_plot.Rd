@@ -43,7 +43,7 @@ with a leader at that date on the focus series; \code{"\\n"} breaks its lines.}
 white card), \code{"D"} (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
 \code{"obsidian"} (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
 the other series, a white value pill) and \code{"orange"} («naranja a sangre»: the brand orange from edge to edge,
-every text, the focus and the pills white, the other series in ink).}
+every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).}
 
 \item{site}{Text on the right of the footer, in mono (Radar passes \code{"radar.chanwe.ar"}); \code{NULL} for none.}
 

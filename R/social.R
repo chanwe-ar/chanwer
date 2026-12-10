@@ -58,10 +58,10 @@
                     texture = "band"),
     # «naranja a sangre» (Radar D152, Ale 2026-12-09): the brand orange from edge to edge and
     # everything in white, as the report's primary inset; white on orange is the decided 3.65:1
-    # exception (a darker orange reads as another orange)
+    # exception (a darker orange reads as another orange); a very light white gloss from the top right
     orange = list(key = "orange", bg = orange, card = NA, card_line = NA,
                   band = NA, title = white, sub = .cw_alpha(white, 0.9), eyebrow_col = .cw_alpha(white, 0.85),
-                  eyebrow = TRUE, texture = "none")
+                  eyebrow = TRUE, texture = "gloss")
   )
 }
 
@@ -134,6 +134,23 @@
   dots <- grid::circleGrob(grid_xy$x[keep], grid_xy$y[keep], r = size / 2, default.units = "native",
                            gp = grid::gpar(fill = .cw_alpha(white, round(a[keep] * 255) / 255), col = NA))
   grid::gTree(children = do.call(grid::gList, c(sheen, list(dots))), name = "chanwe_social_band")
+}
+
+# The orange's gloss (Ale 2026-12-09: «a slight effect of white gloss, very light»): one soft white
+# light from the brand's texture origin, the top-right corner (`dots.origin`), at most 10 % white,
+# easing out by three quarters of the diagonal; one raster, so it fades without seams. The title sits
+# on the left, clear of its brightest part.
+.cws_gloss_texture <- function(W, H, k) {
+  white <- .cw_tk("pure-white")
+  nx <- 96L; ny <- max(2L, round(nx * H / W))
+  # a raster's first row is drawn at the top: `down` is each row's distance from the top edge
+  gx <- (seq_len(nx) - 0.5) / nx * W; down <- (seq_len(ny) - 0.5) / ny * H
+  d <- sqrt(outer(down^2, (W - gx)^2, `+`))
+  a <- 0.10 * pmax(0, 1 - d / (0.75 * sqrt(W^2 + H^2)))^2
+  m <- matrix(.cw_alpha(white, round(a * 255) / 255), nrow = ny)
+  grid::gTree(children = grid::gList(grid::rasterGrob(m, x = 0, y = H, width = W, height = H, just = c(0, 1),
+                                                      default.units = "native", interpolate = TRUE)),
+              name = "chanwe_social_gloss")
 }
 
 .cws_title_family <- function() {
@@ -316,6 +333,7 @@ chanwe_social_formats <- function() {
   g$bg <- grid::rectGrob(0, 0, W, H, just = c(0, 0), default.units = "native",
                          gp = grid::gpar(fill = s$bg, col = NA))
   if (identical(s$texture, "band")) g$texture <- .cws_band_texture(W, H, k)
+  if (identical(s$texture, "gloss")) g$texture <- .cws_gloss_texture(W, H, k)
   if (band) {
     g$band <- grid::rectGrob(0, H, W, head_bottom, just = c(0, 1), default.units = "native",
                              gp = grid::gpar(fill = s$band, col = NA))
@@ -955,7 +973,7 @@ format.chanwe_social <- function(x, ...) {
 #'   white card), `"D"` (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
 #'   `"obsidian"` (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
 #'   the other series, a white value pill) and `"orange"` («naranja a sangre»: the brand orange from edge to edge,
-#'   every text, the focus and the pills white, the other series in ink).
+#'   every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).
 #' @param site Text on the right of the footer, in mono (Radar passes `"radar.chanwe.ar"`); `NULL` for none.
 #' @param eyebrow An optional mono line above the title (styles A and C), e.g. `PRECIOS · RADAR`.
 #' @param kind `"line"` (default) or `"bar"`. Bars follow the chanwer bar grammar (the value end rounded, negative

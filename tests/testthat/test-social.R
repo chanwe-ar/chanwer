@@ -310,6 +310,12 @@ test_that("the orange style is the brand orange a sangre, everything in white", 
   col <- chanwer:::.cws_col("orange")
   for (role in c("axis", "note", "src", "site", "focus", "pill_bg", "src_pill", "row_label"))
     expect_identical(col[[role]], chanwer:::.cw_tk("pure-white"), info = role)
+  expect_identical(st$texture, "gloss")
+  gl <- chanwer:::.cws_gloss_texture(1080, 1350, 1)
+  m <- as.matrix(gl$children[[1]]$raster)
+  alpha <- function(x) strtoi(substr(x, 8, 9), 16L) / 255
+  expect_lte(max(alpha(m)), 0.10)
+  expect_gt(alpha(m[1, ncol(m)]), alpha(m[nrow(m), 1]))
 })
 
 test_that("the y axis takes 4 or 5 nice gridlines, zero when the data sit near it", {
