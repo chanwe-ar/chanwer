@@ -322,25 +322,46 @@ x <- chanwe_social_plot(
 chanwe_social_save(x, "inflacion.png")       # 2160 x 2700 PNG (scale = 2)
 chanwe_social_save(chanwe_social_plot(d, "T\u00edtulo", "Subt\u00edtulo", "INDEC", format = "print"),
                    "inflacion.pdf")             # A4 vector PDF, fonts embedded
-chanwe_social_formats()                       # the six canvases
+chanwe_social_formats()                       # the eight canvases
+# the chart alone on a clear ground, for a chanwe-post piece on obsidian
+g <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "dark", format = "graphic")
+chanwe_social_save(g, "grafico.png")             # 3240 x 2160 PNG with alpha (scale = 3)
 ```
 
 - **Formats**: `portrait` (1080 × 1350, default), `story` (1080 × 1920, the
   top 170 px and the bottom 200 px kept clear), `square` (1080 × 1080),
-  `desktop` (1920 × 1080), `print` and `print_landscape` (A4, PDF).
+  `desktop` (1920 × 1080), `print` and `print_landscape` (A4, PDF), and for
+  the transparent style only `graphic` (1080 × 720) and `graphic_wide`
+  (1080 × 540), the chart box of a chanwe-post piece.
 - **Styles**: `"C"` (default: an ink header band, white title), `"A"` (light
   ground, the chart on a white card), `"D"` (bare, no eyebrow), and two
   full-bleed grounds: `"obsidian"` (ink with the dot field) and `"orange"`
   (orange, everything in ink, the other series white).
+- **Transparent** (Ale, 2026-12-12): `style = "transparent"` draws the chart
+  alone on a clear ground for a social piece that carries its own ground,
+  title and source: no card, band, tab, header or footer (`title`,
+  `subtitle` and `source` may be `NULL`), no y axis and no gridlines; only
+  the lines, the x axis, the last-value pill, and a vertical gradient under
+  the focus line in its colour (35 % to nothing at the baseline). `tone` picks the colours
+  for the ground: `"dark"` (default: obsidian, dusk or a photograph),
+  `"light"` (the slate ground) or `"orange"` (everything white). The PNG has
+  a real alpha channel; any screen format, not the A4 pages.
 - **Axes**: y labels on their gridlines at the left edge, the unit only on the
   top one, 4 or 5 gridlines, a true minus; ticks under the baseline with years,
   quarters or months by the window.
 - **Sharp files**: `chanwe_social_save()` writes PNGs at twice the format's
   size by default (`scale = 2`, a portrait at 2160 × 2700) with the same
-  layout; `scale = 1` writes the format's own size.
+  layout; `scale = 1` writes the format's own size. The transparent style
+  defaults to `scale = 3` (`graphic` at 3240 × 2160); the fine dither of its
+  area does not compress, so a line chart is about 0.5 to 1.1 MB (bars under
+  0.1 MB).
 - **Lines or bars**: `kind = "line"` (default) or `"bar"`: one series as slate
   bars with the last date orange, or two or three grouped by date (the focus
-  orange); bars take at most 24 dates (36 on desktop and print).
+  orange); bars take at most 24 dates (36 on desktop and print). `"step"`
+  draws a rate that holds until it changes (a policy rate). `signed = TRUE`
+  colours one series of bars by sign over the zero line; `end_labels = TRUE`
+  names each line with its last value at its end («Brent 95»), in place of
+  the pill; `pill = "$1,6 billones"` writes the pill as given.
 - **Grammar**: one orange focus series, the rest slate; each series named on
   its line (no legend); the last value in an ink pill with a halo dot; at most
   one italic note with a leader; Spanish numbers. Tables show the latest

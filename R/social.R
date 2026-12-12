@@ -34,7 +34,32 @@
                months = 6, xbreaks = 6, max_bars = 36, k = 0.4),
   print_landscape = list(w = 841.89, h = 595.28, unit = "pt", type = "pdf", m = 42, top = 32, bottom = 0,
                          safe_top = 0, safe_bottom = 0, title = 22, sub = 12, axis = 9.5, label = 10.5,
-                         note = 11.5, src = 9, months = 10, xbreaks = 9, max_bars = 36, k = 0.4)
+                         note = 11.5, src = 9, months = 10, xbreaks = 9, max_bars = 36, k = 0.4),
+  # the chart alone, for a piece that carries its own title and source (chanwe-post's `graphic`, about 980 px
+  # wide and 430-600 px tall under the big word): style "transparent" only; type a step above the phone
+  # formats because the piece scales the image down to about 0.9
+  graphic = list(w = 1080, h = 720, unit = "px", type = "png", m = 16, top = 16, bottom = 0, safe_top = 0,
+                 safe_bottom = 0, title = 58, sub = 32, axis = 30, label = 34, note = 34, src = 24,
+                 months = 5, xbreaks = 5, max_bars = 24, k = 1),
+  graphic_wide = list(w = 1080, h = 540, unit = "px", type = "png", m = 16, top = 16, bottom = 0, safe_top = 0,
+                      safe_bottom = 0, title = 58, sub = 32, axis = 30, label = 34, note = 34, src = 24,
+                      months = 5, xbreaks = 5, max_bars = 24, k = 1)
+)
+
+# The formats that hold only the chart (style "transparent").
+.cws_graphic_formats <- c("graphic", "graphic_wide")
+
+# The tones of the transparent style, and the palette of `.cws_col()` each one reads.
+.cws_tones <- c(dark = "obsidian", light = "light", orange = "orange")
+
+# The transparent style's effects, in canvas units (1 unit = 1 px at scale 1) unless said.
+.cws_fx <- list(
+  area_alpha = 0.35,               # the area's colour at the top of its fade
+  area_rows = 3,                   # raster rows per unit: one per device pixel at the default scale of 3
+  area_cols = 1.5,                 # raster columns per unit: one per two device pixels at that scale
+  noise = c(12.9898, 43758.5453),  # the fixed pseudo-random field of the dither
+  end_label_max = 0.6,             # the widest end label, as a share of the chart's width
+  end_label_whole = 10             # end labels show no decimals from this value up
 )
 
 .cws_styles <- function() {
@@ -61,7 +86,11 @@
     # exception (a darker orange reads as another orange); a very light white gloss from the top right
     orange = list(key = "orange", bg = orange, card = NA, card_line = NA,
                   band = NA, title = white, sub = .cw_alpha(white, 0.9), eyebrow_col = .cw_alpha(white, 0.85),
-                  eyebrow = TRUE, texture = "gloss")
+                  eyebrow = TRUE, texture = "gloss"),
+    # the chart alone on a clear ground (Ale, 2026-12-12), for a social piece that carries the ground, the
+    # title and the source: no card, band, tab, header or footer; the colours come from the `tone`
+    transparent = list(key = "transparent", bg = "transparent", card = NA, card_line = NA, band = NA,
+                       title = NA, sub = NA, eyebrow_col = NA, eyebrow = FALSE, texture = "none")
   )
 }
 
@@ -83,7 +112,9 @@
     pill_bg = ink, pill_fg = white, halo = orange, tile = .cw_tk("surface-slate"), tile_fg = ink, hi = ink,
     hi_fg = white, row_label = ink, col_label = .cw_tk("body-fg"), hair = .cw_tk("border-cool"),
     src_pill = orange, src_pill_fg = white, src = .cw_tk("body-fg"), site = .cw_tk("body-fg"), tab = orange,
-    key_label = ink
+    key_label = ink,
+    # signed bars: the brand's sign colours (chanwer's signed-positive / signed-negative)
+    pos = .cw_tk("kpi-green"), neg = .cw_tk("kpi-red")
   )
   switch(style,
     obsidian = utils::modifyList(light, list(
@@ -95,7 +126,9 @@
       grid = .cw_tkd("rule-cool"), base = .cw_tkd("fg-subtle"), axis = .cw_tkd("fg-muted"), note = .cw_tkd("fg-muted"),
       leader = .cw_tkd("fg-muted"), pill_bg = white, pill_fg = ink, tile = .cw_tkd("canvas"), tile_fg = white,
       hi = white, hi_fg = ink, row_label = white, col_label = .cw_tkd("fg-muted"), hair = .cw_tkd("border-cool"),
-      src = .cw_tkd("fg-muted"), site = .cw_tkd("fg-muted"), key_label = white
+      src = .cw_tkd("fg-muted"), site = .cw_tkd("fg-muted"), key_label = white,
+      # the dark theme's sign colours: kpi-green and kpi-red are too dark on ink
+      pos = .cw_tkd("signal-ok"), neg = .cw_tkd("signal-fail")
     )),
     # on the brand orange: every text, the focus and the pills white; the other series in ink
     orange = utils::modifyList(light, list(
@@ -105,7 +138,9 @@
       note = white, leader = white, pill_bg = white, pill_fg = ink, halo = white, tile = .cw_alpha(ink, 0.18),
       tile_fg = white, hi = white, hi_fg = ink, row_label = white, col_label = .cw_alpha(white, 0.85),
       hair = .cw_alpha(white, 0.25), src_pill = white, src_pill_fg = ink, src = white, site = white, tab = white,
-      key_label = white
+      key_label = white,
+      # green and red do not read on orange: white up, ink down
+      pos = white, neg = ink
     )),
     light
   )
@@ -162,8 +197,10 @@
 #'
 #' The canvases [chanwe_social_plot()] and [chanwe_social_table()] draw on: `portrait` (1080 x 1350 px, the
 #' default), `story` (1080 x 1920 px, with the top 170 px and the bottom 200 px kept clear for Instagram's
-#' controls), `square` (1080 x 1080 px), `desktop` (1920 x 1080 px, 16:9), and the A4 pages `print` and
-#' `print_landscape` (in pt, saved as vector PDF).
+#' controls), `square` (1080 x 1080 px), `desktop` (1920 x 1080 px, 16:9), the A4 pages `print` and
+#' `print_landscape` (in pt, saved as vector PDF), and two boxes for the chart alone, for `style = "transparent"`
+#' only: `graphic` (1080 x 720 px, 3:2) and `graphic_wide` (1080 x 540 px, 2:1), sized for the `graphic` of a
+#' chanwe-post piece (about 980 px wide under its big word).
 #'
 #' @return A data frame with one row per format: `format`, `width`, `height`, `unit` (`"px"` or `"pt"`), `file`
 #'   (`"png"` or `"pdf"`), `safe_top` and `safe_bottom` (the reserved zones, in the format's unit).
@@ -194,7 +231,7 @@ chanwe_social_formats <- function() {
   invisible(x)
 }
 
-.cws_check <- function(data, title, subtitle, source, unit, format, style, site, eyebrow, fn) {
+.cws_check <- function(data, title, subtitle, source, unit, format, style, site, eyebrow, fn, tone = "dark") {
   if (!is.data.frame(data)) stop(sprintf("%s(): `data` must be a data frame.", fn), call. = FALSE)
   miss <- setdiff(c("date", "series", "value"), names(data))
   if (length(miss)) {
@@ -210,9 +247,21 @@ chanwe_social_formats <- function() {
     stop(sprintf("%s(): `data` has no finite value with a date.", fn), call. = FALSE)
   }
   if (anyNA(data$series)) stop(sprintf("%s(): `data$series` has missing labels.", fn), call. = FALSE)
-  .cws_check_text(title, "title", fn)
-  .cws_check_text(subtitle, "subtitle", fn)
-  .cws_check_text(source, "source", fn)
+  styles <- c("A", "C", "D", "obsidian", "orange", "transparent")
+  if (!is.character(style) || length(style) != 1L || !style %in% styles) {
+    stop(sprintf(paste0("%s(): unknown `style` \"%s\"; use \"C\" (the default), \"A\", \"D\", \"obsidian\", ",
+                        "\"orange\" or \"transparent\"."), fn, paste(style, collapse = ", ")), call. = FALSE)
+  }
+  # the transparent chart draws no header or footer: the piece around it carries them
+  bare <- style == "transparent"
+  # the tone is the transparent style's alone: the other styles ignore it
+  if (bare && (!is.character(tone) || length(tone) != 1L || !tone %in% names(.cws_tones))) {
+    stop(sprintf("%s(): unknown `tone` \"%s\"; use \"dark\" (the default), \"light\" or \"orange\".", fn,
+                 paste(tone, collapse = ", ")), call. = FALSE)
+  }
+  .cws_check_text(title, "title", fn, null_ok = bare)
+  .cws_check_text(subtitle, "subtitle", fn, null_ok = bare)
+  .cws_check_text(source, "source", fn, null_ok = bare)
   .cws_check_text(unit, "unit", fn, empty_ok = TRUE)
   .cws_check_text(site, "site", fn, null_ok = TRUE)
   .cws_check_text(eyebrow, "eyebrow", fn, null_ok = TRUE)
@@ -220,9 +269,14 @@ chanwe_social_formats <- function() {
     stop(sprintf("%s(): unknown `format` \"%s\"; use one of %s.", fn, paste(format, collapse = ", "),
                  paste(names(.cws_formats), collapse = ", ")), call. = FALSE)
   }
-  if (!is.character(style) || length(style) != 1L || !style %in% c("A", "C", "D", "obsidian", "orange")) {
-    stop(sprintf("%s(): unknown `style` \"%s\"; use \"C\" (the default), \"A\", \"D\", \"obsidian\" or \"orange\".", fn,
-                 paste(style, collapse = ", ")), call. = FALSE)
+  if (format %in% .cws_graphic_formats && !bare) {
+    stop(sprintf("%s(): the format `%s` takes only style = \"transparent\" (the chart alone).", fn, format),
+         call. = FALSE)
+  }
+  if (bare && .cws_formats[[format]]$type != "png") {
+    stop(sprintf(paste0("%s(): the transparent style draws a PNG; use a screen format (%s), not `%s`."), fn,
+                 paste(names(.cws_formats)[vapply(.cws_formats, `[[`, character(1), "type") == "png"],
+                       collapse = ", "), format), call. = FALSE)
   }
   chanwe_require_package("ragg")
   chanwe_require_package("systemfonts")
@@ -299,7 +353,26 @@ chanwe_social_formats <- function() {
 
 # -- the frame ------------------------------------------------------------------------------------------
 
+# The bars' pill legend: a key and a bold name per series, from `x` rightwards on the line `ly` (canvas units).
+.cws_legend_grobs <- function(legend, x, ly, f, col) {
+  nat <- function(v) grid::unit(v, "native")
+  g <- list()
+  for (i in seq_along(legend$labels)) {
+    g[[paste0("key", i)]] <- grid::roundrectGrob(nat(x), nat(ly), nat(f$axis * 1.3), nat(f$axis * 0.55),
+                                                 just = c(0, 0.5), r = grid::unit(f$axis * 0.275, "pt"),
+                                                 gp = grid::gpar(fill = legend$cols[[i]], col = NA))
+    lab <- .cws_txt(legend$labels[[i]], f)
+    g[[paste0("key_label", i)]] <- grid::textGrob(lab, x + f$axis * 1.7, ly, just = c(0, 0.5),
+                                                  default.units = "native",
+                                                  gp = grid::gpar(fontfamily = "Satoshi", fontface = "bold",
+                                                                  fontsize = f$axis, col = col$key_label))
+    x <- x + f$axis * 1.7 + .cws_tw(lab, "Satoshi", f$axis, "bold") + f$axis * 1.4
+  }
+  g
+}
+
 .cws_frame <- function(f, s, title, subtitle, source, eyebrow, site, legend = NULL) {
+  if (identical(s$key, "transparent")) return(.cws_frame_bare(f, s, legend))
   W <- f$w; H <- f$h; M <- f$m; k <- f$k; inner <- W - 2 * M
   tf <- .cws_title_family()
   col <- .cws_col(s$key)
@@ -314,19 +387,7 @@ chanwe_social_formats <- function() {
   g <- list()
   if (!is.null(legend)) {
     # a pill legend under the header, used only when the bars' names cannot sit beside them
-    ly <- body_top - f$axis * 0.2
-    x <- M
-    for (i in seq_along(legend$labels)) {
-      g[[paste0("key", i)]] <- grid::roundrectGrob(nat(x), nat(ly), nat(f$axis * 1.3), nat(f$axis * 0.55),
-                                                   just = c(0, 0.5), r = grid::unit(f$axis * 0.275, "pt"),
-                                                   gp = grid::gpar(fill = legend$cols[[i]], col = NA))
-      lab <- .cws_txt(legend$labels[[i]], f)
-      g[[paste0("key_label", i)]] <- grid::textGrob(lab, x + f$axis * 1.7, ly, just = c(0, 0.5),
-                                                    default.units = "native",
-                                                    gp = grid::gpar(fontfamily = "Satoshi", fontface = "bold",
-                                                                    fontsize = f$axis, col = col$key_label))
-      x <- x + f$axis * 1.7 + .cws_tw(lab, "Satoshi", f$axis, "bold") + f$axis * 1.4
-    }
+    g <- .cws_legend_grobs(legend, M, body_top - f$axis * 0.2, f, col)
     body_top <- body_top - f$axis * 1.8
   }
   head_bottom <- f$top + hd$h + (if (band) 44 * k else 0)
@@ -396,6 +457,70 @@ chanwe_social_formats <- function() {
                      title_lines = length(hd$ttl), title_size = hd$title, subtitle_size = hd$sub_size))
 }
 
+# The transparent style's frame (Ale, 2026-12-12): nothing drawn, only the body's box (the canvas inside the
+# margins and the story's reserved zones) and the tone's colours. `ground` is NA: no knockout under the y
+# labels and no halo under the focus line, since the ground behind the image is unknown (a slate, obsidian,
+# dusk, orange or a photo). `area` asks the line body for the gradient under the focus line.
+.cws_frame_bare <- function(f, s, legend = NULL) {
+  W <- f$w; H <- f$h; M <- f$m; k <- f$k
+  col <- .cws_col(.cws_tones[[s$tone]])
+  col$ground <- NA
+  # the x axis at full contrast, its line, ticks and labels in one ink per tone (Ale, 2026-12-12), so it reads on a
+  # photograph too: white on dark and on orange, fg-muted on light
+  col$axis <- col$base <- switch(s$tone, light = .cw_tk("fg-muted"), .cw_tk("pure-white"))
+  # on orange the single series' bars are white like its last one: the others step back to white at 55 %
+  if (identical(s$tone, "orange")) col$bar_single <- .cw_alpha(.cw_tk("pure-white"), 0.55)
+  # on dark the second series is white at 85 %: the dark theme's slate fades out on a photograph
+  if (identical(s$tone, "dark")) col$others[1] <- .cw_alpha(.cw_tk("pure-white"), 0.85)
+  body_bot <- f$bottom + M * 0.5
+  body_top <- H - f$top
+  g <- list()
+  if (!is.null(legend)) {
+    # the bars' pill legend, at the top of the box
+    g <- .cws_legend_grobs(legend, M, body_top - f$axis * 0.4, f, col)
+    body_top <- body_top - f$axis * 1.4
+  }
+  usable <- H - f$safe_top - f$safe_bottom
+  list(grobs = g, col = col, area = TRUE, xonly = TRUE,
+       body = c(x = M, y = body_bot, w = W - 2 * M, h = body_top - body_bot),
+       layout = list(header = 0, body = (body_top - body_bot) / usable, title_lines = 0L, title_size = 0,
+                     subtitle_size = 0))
+}
+
+# The gradient under the focus line (the transparent style): the line's colour from 35 % at the top of the
+# area to nothing at the baseline, one raster in canvas units, drawn over the gridlines and under the lines.
+.cws_area_grob <- function(pn, colour, x, y, yb) {
+  ok <- is.finite(x) & is.finite(y)
+  x <- x[ok]; y <- y[ok]
+  if (length(x) < 2L) return(NULL)
+  # the fade as a dithered raster, not a linear gradient: 35 % of alpha over a tall area is fewer than 90 levels,
+  # which an 8-bit gradient draws as visible bands; a dither of under one level per pixel hides the steps. The
+  # raster covers the area's box and is clear above the line (its edge hides under the line), so it needs no
+  # clipping path. Rows at 3 per unit and columns at 1.5: at the transparent PNG's scale of 3 a cell is one device
+  # pixel tall and two wide, so the raster is drawn cell for pixel down the fade, with none doubled or dropped.
+  x0 <- pn$x + min(x); w <- diff(range(x)); y0 <- pn$y + yb; h <- max(y) - yb
+  if (w <= 0 || h <= 0) return(NULL)
+  nr <- max(2L, ceiling(h * .cws_fx$area_rows)); nc <- max(2L, ceiling(w * .cws_fx$area_cols))
+  cx <- min(x) + (seq_len(nc) - 0.5) / nc * w
+  # the line's height over each column, along its path: a step repeats a date (the old value, then the new), and
+  # the segment that starts at the last of those rows is the flat one
+  idx <- findInterval(cx, x, rightmost.closed = TRUE, all.inside = TRUE)
+  dx <- x[idx + 1L] - x[idx]
+  top <- ifelse(dx > 0, y[idx] + (y[idx + 1L] - y[idx]) * (cx - x[idx]) / ifelse(dx > 0, dx, 1),
+                pmax(y[idx], y[idx + 1L]))
+  ry <- yb + h - (seq_len(nr) - 0.5) / nr * h                        # row centres, the first at the top
+  a <- .cws_fx$area_alpha * 255 * (ry - yb) / h
+  i <- seq_len(nr * nc)
+  noise <- (sin(i * .cws_fx$noise[[1]]) * .cws_fx$noise[[2]]) %% 1    # a fixed pseudo-random field: the same image each run
+  alpha <- pmin(255, floor(rep(a, times = nc) + noise)) * as.vector(outer(ry, top, "<="))
+  rgb <- grDevices::col2rgb(colour)
+  # one colour string per alpha level, looked up: the same matrix as a call per cell, far quicker on a tall area
+  levels <- grDevices::rgb(rgb[1], rgb[2], rgb[3], 0:255, maxColorValue = 255)
+  m <- matrix(levels[alpha + 1L], nrow = nr, ncol = nc)
+  grid::rasterGrob(m, x = x0, y = y0, width = w, height = h, just = c(0, 0), default.units = "native",
+                   interpolate = FALSE, name = "chanwe_social_area")
+}
+
 # Assemble the frame and the body into one gTree on a canvas of W x H native
 # units. The ggplot is turned into a gtable on a throwaway ragg device of the
 # canvas' size, so no Rplots.pdf is opened.
@@ -407,7 +532,8 @@ chanwe_social_formats <- function() {
   on.exit({ grDevices::dev.off(dev); unlink(tmp) }, add = TRUE)
   axes <- !inherits(body, "ggplot")
   plot <- if (axes) body$plot else body
-  gt <- ggplot2::ggplotGrob(plot)
+  # a series of one point draws no line, and ggplot2 says so each time: the dot and the pill carry it
+  gt <- suppressMessages(ggplot2::ggplotGrob(plot))
   b <- if (axes) c(x = body$panel$x, y = body$panel$y, w = body$panel$w, h = body$panel$h) else fr$body
   gt$vp <- grid::viewport(x = grid::unit(b[["x"]], "native"), y = grid::unit(b[["y"]], "native"),
                           width = grid::unit(b[["w"]], "native"), height = grid::unit(b[["h"]], "native"),
@@ -419,9 +545,13 @@ chanwe_social_formats <- function() {
   tree <- grid::gTree(children = do.call(grid::gList, unname(kids)), name = "chanwe_social",
                       vp = grid::viewport(xscale = c(0, W), yscale = c(0, H), name = "chanwe_social_canvas"))
   x <- structure(list(grob = tree, plot = plot, width = W, height = H, unit = f$unit, file = f$type,
-                      format = format, style = style, kind = kind, background = s$bg, layout = fr$layout),
+                      format = format, style = style, kind = kind, background = s$bg, layout = fr$layout,
+                      frame = names(fr$grobs)[!grepl("^key", names(fr$grobs))], colours = fr$col,
+                      tone = s$tone),
                  class = "chanwe_social")
   if (axes) x$axes <- list(y = body$ylabels, x = body$xlabels, breaks = body$ybreaks)
+  # how far the last-value pill sits from the lines (canvas px; 0 means it touches one): line charts only
+  if (!is.null(body$pill_clear)) x$pill_clear <- body$pill_clear
   x
 }
 
@@ -434,7 +564,8 @@ print.chanwe_social <- function(x, ...) {
 
 #' @export
 format.chanwe_social <- function(x, ...) {
-  sprintf("<chanwe_social %s: %s, style %s, %s x %s %s>", x$kind, x$format, x$style,
+  sprintf("<chanwe_social %s: %s, style %s%s, %s x %s %s>", x$kind, x$format, x$style,
+          if (identical(x$style, "transparent")) paste0(" (", x$tone, ")") else "",
           format(x$width), format(x$height), x$unit)
 }
 
@@ -523,8 +654,11 @@ format.chanwe_social <- function(x, ...) {
 }
 
 # The panel (whole pixels) inside the body, and the y scale: `ylim` keeps a
-# band above the top gridline for its label.
-.cws_panel <- function(f, fr, br) {
+# band above the top gridline for its label. With the x axis alone (the
+# transparent style) there is no top label: the data's top (`top`) sits
+# `room` px under the panel's top, the room the pill or the line's dot needs
+# (Ale, 2026-12-12: «the plots should be closer to the main big number»).
+.cws_panel <- function(f, fr, br, top = NULL, room = 0) {
   k <- f$k
   b <- fr$body
   xa <- 10 * k + 10 * k + f$axis * 1.05             # tick, gap, label
@@ -533,12 +667,13 @@ format.chanwe_social <- function(x, ...) {
   lab_h <- f$axis * 1.25 + 8 * k
   ph <- y1 - y0
   ylim <- c(min(br), max(br) + diff(range(br)) * lab_h / (ph - lab_h))
+  if (isTRUE(fr$xonly) && !is.null(top) && top > min(br)) ylim[2] <- min(br) + (top - min(br)) * ph / (ph - room)
   list(x = x0, y = y0, w = x1 - x0, h = ph, ylim = ylim, lab_h = lab_h)
 }
 
 # Gridlines and the baseline (under the data), the y labels on their
 # knockouts, the ticks and the x labels (over it), as grobs in canvas units.
-.cws_axis_grobs <- function(f, col, pn, br, ylab, base, xat, xlab, X, pts = NULL) {
+.cws_axis_grobs <- function(f, col, pn, br, ylab, base, xat, xlab, X, pts = NULL, xonly = FALSE) {
   k <- f$k
   Ypx <- function(v) pn$y + (v - pn$ylim[1]) / diff(pn$ylim) * pn$h
   snap <- function(y, w) if (f$type == "png") round(y) + (if (round(w) %% 2 == 1) 0.5 else 0) else y
@@ -546,24 +681,27 @@ format.chanwe_social <- function(x, ...) {
   bw <- if (f$type == "png") max(2, round(3 * k)) else 3 * k
   lwd <- function(px) px / 0.75
   under <- list(); over <- list()
-  for (v in setdiff(br, base)) {
+  # the transparent style keeps the x axis alone: no gridlines, no y labels (Ale, 2026-12-12: «it is removing the
+  # y axis and horizontal lines only»)
+  for (v in setdiff(br, base)[!xonly]) {
     y <- snap(Ypx(v), gw)
     under[[length(under) + 1L]] <- grid::segmentsGrob(pn$x, y, pn$x + pn$w, y, default.units = "native",
+                                                      name = paste0("chanwe_social_grid", length(under) + 1L),
                                                       gp = grid::gpar(col = col$grid, lwd = lwd(gw), lineend = "butt"))
   }
   yb <- snap(Ypx(base), bw)
-  base_grob <- grid::segmentsGrob(pn$x, yb, pn$x + pn$w, yb, default.units = "native",
+  base_grob <- grid::segmentsGrob(pn$x, yb, pn$x + pn$w, yb, default.units = "native", name = "chanwe_social_xaxis",
                                   gp = grid::gpar(col = col$base, lwd = lwd(bw), lineend = "butt"))
-  # y labels: on top of the gridline, at the left edge, on a knockout
   boxes <- list()
   pad <- 4 * k
-  for (i in seq_along(br)) {
+  # y labels: on top of the gridline, at the left edge, on a knockout
+  for (i in seq_along(br)[!xonly]) {
     y <- Ypx(br[[i]]) + (if (br[[i]] == base) bw else gw) / 2 + 5 * k
     w <- .cws_tw(ylab[[i]], "Satoshi", f$axis)
     h <- f$axis * 1.0
     b <- c(-pad, w + pad, y - pn$y, y - pn$y + h + pad)
     # the knockout only where a line passes under the label (`pts`, panel px)
-    if (!is.null(pts) && .cws_clear_pts(b, pts$x, pts$y) <= 4 * k)
+    if (!is.null(pts) && !is.na(col$ground) && .cws_clear_pts(b, pts$x, pts$y) <= 4 * k)
       over[[length(over) + 1L]] <- grid::rectGrob(pn$x - pad, y, w + 2 * pad, h + pad, just = c(0, 0),
                                                   default.units = "native", gp = grid::gpar(fill = col$ground, col = NA))
     over[[length(over) + 1L]] <- grid::textGrob(ylab[[i]], pn$x, y + pad / 2 + f$axis * 0.12, just = c(0, 0),
@@ -578,12 +716,13 @@ format.chanwe_social <- function(x, ...) {
     x <- pn$x + X(xat[[i]])
     if (f$type == "png") x <- round(x)
     over[[length(over) + 1L]] <- grid::segmentsGrob(x, ty, x, ty - tick, default.units = "native",
+                                                    name = paste0("chanwe_social_xtick", i),
                                                     gp = grid::gpar(col = col$base, lwd = lwd(max(1, round(2 * k))),
                                                                     lineend = "butt"))
     w <- .cws_tw(xlab[[i]], "Satoshi", f$axis)
     xc <- min(max(x, pn$x + w / 2), pn$x + pn$w - w / 2)
     over[[length(over) + 1L]] <- grid::textGrob(xlab[[i]], xc, ty - tick - 8 * k, just = c(0.5, 1),
-                                                default.units = "native",
+                                                default.units = "native", name = paste0("chanwe_social_xlabel", i),
                                                 gp = grid::gpar(fontfamily = "Satoshi", fontsize = f$axis, col = col$axis))
   }
   list(under = c(under, list(base_grob)), over = over, boxes = boxes)
@@ -621,7 +760,42 @@ format.chanwe_social <- function(x, ...) {
   list(x = out_x, y = out_y)
 }
 
-.cws_plot_body <- function(d, focus, note, unit, f, fr) {
+# The pill inside the chart, or a stop in words: a pill wider than the chart would be cut at the image's edge.
+.cws_pill_fits <- function(w, pw) {
+  if (w > pw) {
+    stop(sprintf(paste0("chanwe_social_plot(): the pill does not fit: its text takes %.0f px and the chart is ",
+                        "%.0f px wide. Shorten `pill`."), w, pw), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+# The last-value pill, as a layer: `pb` is its box in panel px.
+.cws_pill_layer <- function(pb, txt, f, col, pad, Xi, Yi) {
+  ggplot2::annotate("label", x = Xi(mean(pb[1:2])), y = Yi(mean(pb[3:4])), label = txt, hjust = 0.5, vjust = 0.5,
+                    family = "Satoshi", fontface = "bold", size = f$label, size.unit = "pt", fill = col$pill_bg,
+                    colour = col$pill_fg, border.colour = NA, label.r = grid::unit(6 * f$k, "pt"),
+                    label.padding = grid::unit(pad, "pt"))
+}
+
+# A step series as a line: each value holds until the next date, where the line rises or falls straight up or
+# down (the row repeats the date with the old value first). Rows sorted by series and date.
+.cws_steps <- function(d) {
+  d <- d[is.finite(d$value), , drop = FALSE]
+  d <- d[order(d$series, d$date), , drop = FALSE]
+  out <- lapply(split(d, factor(d$series, levels = unique(d$series))), function(s) {
+    n <- nrow(s)
+    if (n < 2L) return(s)
+    hold <- s[-1, , drop = FALSE]
+    hold$value <- s$value[-n]
+    r <- rbind(s, hold)
+    r[order(r$date, c(rep(1L, n), rep(0L, n - 1L))), , drop = FALSE]
+  })
+  out <- do.call(rbind, out)
+  rownames(out) <- NULL
+  out
+}
+
+.cws_plot_body <- function(d, focus, note, unit, f, fr, pill = NULL, end_labels = FALSE) {
   col <- fr$col
   k <- f$k
   series <- unique(d$series)
@@ -636,38 +810,88 @@ format.chanwe_social <- function(x, ...) {
   ylab <- .cws_minus(chanwe_format_number(br, digits = dg))
   ylab[length(ylab)] <- .cws_minus(chanwe_format_number(max(br), digits = dg, suffix = .cws_suffix(unit)))
   ylab <- .cws_txt(ylab, f)
-  pn <- .cws_panel(f, fr, br)
-  pw <- pn$w; ph <- pn$h; ylim <- pn$ylim
-  # x: from the first date to the last, the last dot's halo inside the right edge
+  xonly <- isTRUE(fr$xonly)
   r_dot <- f$label * 0.32; r_halo <- r_dot * 2
+  # end labels: each series' name and last value right of its last point, in its colour (no pill)
+  if (end_labels) {
+    ends <- do.call(rbind, lapply(split(d, d$series), function(s) s[nrow(s), , drop = FALSE]))
+    ends <- ends[match(c(focus, others), ends$series), , drop = FALSE]
+    ev <- ends$value
+    ends$text <- .cws_txt(paste(ends$series, .cws_minus(chanwe_format_number(ev, digits = if (max(abs(ev)) >=
+      .cws_fx$end_label_whole) 0 else 1))), f)
+    ends$w <- vapply(ends$text, function(t) .cws_tw(t, "Satoshi", f$label, "bold"), numeric(1))
+  }
+  # the data's top, or the baseline when every value sits under it (an all-negative series near zero), so the x
+  # axis stays inside the image
+  pn <- .cws_panel(f, fr, br, top = max(d$value, base),
+                   room = if (end_labels) max(r_halo, f$label * 0.6) + 2 * k else r_halo + 2 * k)
+  pw <- pn$w; ph <- pn$h; ylim <- pn$ylim
+  # x: from the first date to the last, the last dot's halo (or the end labels) inside the right edge
   xr <- range(d$date)
-  if (xr[1] == xr[2]) xr <- xr + c(-15, 15)
-  x1 <- as.numeric(xr[1]); xl <- as.numeric(max(fd$date))
-  xlim <- c(x1, x1 + (xl - x1) * pw / (pw - r_halo))
+  single <- xr[1] == xr[2]
+  if (single) xr <- xr + c(-15, 15)
+  x1 <- as.numeric(xr[1]); xl <- as.numeric(max(d$date))
+  right <- if (end_labels) r_dot + 10 * k + max(ends$w) else r_halo
+  if (end_labels && right > .cws_fx$end_label_max * pw) {
+    stop(sprintf(paste0("chanwe_social_plot(): the end labels do not fit: the longest takes %.0f %% of the chart's ",
+                        "width (the most is %.0f %%). Shorten the series' names."), 100 * right / pw,
+                 100 * .cws_fx$end_label_max), call. = FALSE)
+  }
+  xlim <- c(x1, x1 + (xl - x1) * pw / (pw - right))
   X <- function(x) (as.numeric(x) - xlim[1]) / diff(xlim) * pw
   Y <- function(y) (y - ylim[1]) / diff(ylim) * ph
   Xi <- function(px) as.Date(xlim[1] + px / pw * diff(xlim), origin = "1970-01-01")
   Yi <- function(py) ylim[1] + py / ph * diff(ylim)
-  xt <- .cws_xticks(xr[1], xr[2], f$xbreaks)
+  # one point: its own date is the tick (the 15 days added on each side would label a month it is not in)
+  xt <- if (single) .cws_xticks(max(d$date), max(d$date), f$xbreaks, at = max(d$date)) else
+    .cws_xticks(xr[1], xr[2], f$xbreaks)
   lines <- lapply(split(d, d$series), function(s) .cws_dense(X(s$date), Y(s$value)))
   pts <- list(x = unlist(lapply(lines, `[[`, "x")), y = unlist(lapply(lines, `[[`, "y")))
-  ax <- .cws_axis_grobs(f, col, pn, br, ylab, base, xt$at, .cws_txt(xt$labels, f), X, pts)
+  ax <- .cws_axis_grobs(f, col, pn, br, ylab, base, xt$at, .cws_txt(xt$labels, f), X, pts, xonly = xonly)
+  # the area under the baseline (the last of `under`), so the axis stays crisp where a line rests on it
+  lift <- list()
+  if (isTRUE(fr$area)) {
+    area <- .cws_area_grob(pn, col$focus, X(fd$date), Y(fd$value), Y(base))
+    if (!is.null(area)) lift <- list(area)
+  }
+  nu <- length(ax$under)
+  ax$under <- c(ax$under[-nu], lift, ax$under[nu])
   all_x <- unlist(lapply(lines, `[[`, "x")); all_y <- unlist(lapply(lines, `[[`, "y"))
   boxes <- ax$boxes
-  # 1. the last value in the pill, its right edge on the plot's right edge
-  last <- fd[which.max(fd$date), ]
+  # 1. the last value in the pill, its right edge on the plot's right edge (the last row: a step repeats its date)
+  last <- fd[nrow(fd), ]
   lx <- X(last$date); ly <- Y(last$value)
-  pill_txt <- .cws_txt(.cws_minus(.cws_value(last$value, unit)), f)
+  pb <- NULL; pill_clear <- NA_real_
+  if (!end_labels && !isFALSE(pill)) {
+  pill_txt <- .cws_txt(if (is.null(pill)) .cws_minus(.cws_value(last$value, unit)) else pill, f)
   pad <- 8 * k
   bw <- .cws_tw(pill_txt, "Satoshi", f$label, "bold") + 2 * pad
+  .cws_pill_fits(bw, pw)
   bh <- f$label * 1.15 + 2 * pad
   gap <- r_halo + 4 * k
   cands <- list(above = c(pw - bw, pw, ly + gap, ly + gap + bh), below = c(pw - bw, pw, ly - gap - bh, ly - gap),
                 left = c(lx - gap - bw, lx - gap, ly - bh / 2, ly + bh / 2))
-  sc <- vapply(cands, function(b) min(.cws_clear_pts(b, all_x, all_y), .cws_clear_box(b, boxes), 3 * gap) +
-                 if (.cws_inside(b, pw, ph, 0)) 0 else -1e3, numeric(1))
+  score <- function(cs) vapply(cs, function(b) min(.cws_clear_pts(b, all_x, all_y), .cws_clear_box(b, boxes),
+                                                    3 * gap) + if (.cws_inside(b, pw, ph, 0)) 0 else -1e3, numeric(1))
+  sc <- score(cands)
+  # when the line crosses all three (a jagged series near its end, the pill on the line), the pill moves up or
+  # down its right edge, half a `gap` at a time, then beside the dot shifted up or down: the nearest spot inside
+  # the plot that clears the line by half `gap` wins
+  if (max(sc) < 3 * k) {
+    for (m in seq(1.5, 12, by = 0.5)) {
+      cands[[paste0("above", m)]] <- c(pw - bw, pw, ly + m * gap, ly + m * gap + bh)
+      cands[[paste0("below", m)]] <- c(pw - bw, pw, ly - m * gap - bh, ly - m * gap)
+    }
+    for (dy in c(1, -1)) {
+      cands[[paste0("left", dy)]] <- c(lx - gap - bw, lx - gap, ly + dy * bh - bh / 2, ly + dy * bh + bh / 2)
+    }
+    sc <- score(cands)
+    if (any(sc >= gap / 2)) sc <- as.numeric(seq_along(sc) == which(sc >= gap / 2)[1])
+  }
   pb <- cands[[which.max(sc)]]
+  pill_clear <- .cws_clear_pts(pb, all_x, all_y)
   boxes$pill <- pb
+  }
   boxes$dot <- c(lx - r_halo, lx + r_halo, ly - r_halo, ly + r_halo)
   # 2. the one annotation: the editorial note with a 1.5 px leader
   note_layer <- NULL
@@ -698,7 +922,7 @@ format.chanwe_social <- function(x, ...) {
   }
   # 3. direct labels: each series where its name clears the lines, the axis labels, the pill and the note
   label_layer <- list()
-  if (length(series) > 1L) {
+  if (length(series) > 1L && !end_labels) {
     for (s in c(focus, others)) {
       sd <- d[d$series == s, ]
       idx <- unique(round(seq(1, nrow(sd), length.out = min(nrow(sd), 80L))))
@@ -762,26 +986,45 @@ format.chanwe_social <- function(x, ...) {
     p <- p + ggplot2::geom_line(data = d[d$series == s, ], colour = other_cols[[s]], linewidth = lw(4 * k),
                                 lineend = "round", linejoin = "round")
   }
-  if (length(others)) {
+  if (length(others) && !is.na(col$ground)) {
     p <- p + ggplot2::geom_line(data = fd, colour = col$ground, linewidth = lw(11 * k), lineend = "round",
                                 linejoin = "round")
   }
   dsize <- function(r) 2 * r / ggplot2::.pt
+  pill_layer <- NULL
+  if (!is.null(pb)) pill_layer <- .cws_pill_layer(pb, pill_txt, f, col, pad, Xi, Yi)
+  end_layer <- list()
+  if (end_labels) {
+    # stacked from the top, each at least a line's height under the one above it, inside the panel
+    h <- f$label * 1.15
+    ey <- Y(ends$value)
+    o <- order(-ey)
+    for (j in seq_along(o)[-1]) ey[o[j]] <- min(ey[o[j]], ey[o[j - 1]] - h)
+    ey <- ey + max(0, h / 2 - min(ey))
+    ecol <- c(col$focus, other_cols)[match(ends$series, c(focus, others))]
+    for (j in seq_len(nrow(ends))) {
+      if (ends$series[j] != focus) {
+        end_layer[[length(end_layer) + 1L]] <- ggplot2::annotate("point", x = ends$date[j], y = ends$value[j],
+                                                                 colour = ecol[[j]], shape = 16, size = dsize(r_dot))
+      }
+      end_layer[[length(end_layer) + 1L]] <- ggplot2::annotate(
+        "text", x = Xi(X(ends$date[j]) + r_dot + 10 * k), y = Yi(ey[j]), label = ends$text[j], hjust = 0, vjust = 0.5,
+        colour = ecol[[j]], family = "Satoshi", fontface = "bold", size = f$label, size.unit = "pt")
+    }
+  }
   p <- p + ggplot2::geom_line(data = fd, colour = col$focus, linewidth = lw(6 * k), lineend = "round",
                               linejoin = "round") +
     label_layer + note_layer +
     ggplot2::annotate("point", x = last$date, y = last$value, colour = col$halo, alpha = 0.18, shape = 16,
                       size = dsize(r_halo)) +
     ggplot2::annotate("point", x = last$date, y = last$value, colour = col$halo, shape = 16, size = dsize(r_dot)) +
-    ggplot2::annotate("label", x = Xi(mean(pb[1:2])), y = Yi(mean(pb[3:4])), label = pill_txt, hjust = 0.5,
-                      vjust = 0.5, family = "Satoshi", fontface = "bold", size = f$label, size.unit = "pt",
-                      fill = col$pill_bg, colour = col$pill_fg, border.colour = NA, label.r = grid::unit(6 * k, "pt"),
-                      label.padding = grid::unit(pad, "pt")) +
+    pill_layer + end_layer +
     ggplot2::coord_cartesian(xlim = as.Date(xlim, origin = "1970-01-01"), ylim = ylim, expand = FALSE,
                              clip = "off") +
     ggplot2::theme_void(base_family = "Satoshi") +
     ggplot2::theme(plot.margin = ggplot2::margin(0, 0, 0, 0))
-  list(plot = p, panel = pn, under = ax$under, over = ax$over, ybreaks = br, ylabels = ylab, xlabels = xt$labels)
+  list(plot = p, panel = pn, under = ax$under, over = ax$over, ybreaks = br, ylabels = ylab, xlabels = xt$labels,
+       pill_clear = pill_clear)
 }
 
 # -- bars -----------------------------------------------------------------------------------------------
@@ -792,9 +1035,8 @@ format.chanwe_social <- function(x, ...) {
 # value sits in the ink pill over its bar; each series is named over one of its
 # bars where the name clears every bar, or, when no such spot exists for every
 # name, the frame draws a pill legend under the header (`legend` returned).
-.cws_bar_body <- function(d, focus, note, unit, f, fr, legend = FALSE) {
+.cws_bar_body <- function(d, focus, note, unit, f, fr, legend = FALSE, pill = NULL, signed = FALSE) {
   col <- fr$col
-  sl <- chanwe_tokens$plot$slate
   k <- f$k
   d <- d[is.finite(d$value), , drop = FALSE]
   series <- unique(d$series)
@@ -805,6 +1047,8 @@ format.chanwe_social <- function(x, ...) {
   fill_of <- stats::setNames(c(col$focus, col$bar_others[seq_along(others)]), c(focus, others))
   text_of <- stats::setNames(c(col$focus, col$bar_text[seq_along(others)]), c(focus, others))
   d$fill <- if (ns == 1L) ifelse(d$date == max(dates), col$focus, col$bar_single) else unname(fill_of[d$series])
+  # signed bars: each bar in the colour of its sign
+  if (signed) d$fill <- ifelse(d$value >= 0, col$pos, col$neg)
   # geometry in days: a group per date, a bar per series
   step <- if (length(dates) > 1L) stats::median(as.numeric(diff(dates))) else 30
   group <- 0.78 * step
@@ -816,18 +1060,29 @@ format.chanwe_social <- function(x, ...) {
   ylab <- .cws_minus(chanwe_format_number(br, digits = dg))
   ylab[length(ylab)] <- .cws_minus(chanwe_format_number(max(br), digits = dg, suffix = .cws_suffix(unit)))
   ylab <- .cws_txt(ylab, f)
-  pn <- .cws_panel(f, fr, br)
+  xonly <- isTRUE(fr$xonly)
+  # the focus' last value, in the ink pill over its bar: the transparent style keeps the room for it over the top
+  li <- which(d$series == focus & d$date == max(d$date[d$series == focus]))[1]
+  no_pill <- isFALSE(pill)
+  pill_txt <- .cws_txt(if (is.null(pill) || no_pill) .cws_minus(.cws_value(d$value[li], unit)) else pill, f)
+  pad <- 8 * k
+  pw_ <- .cws_tw(pill_txt, "Satoshi", f$label, "bold") + 2 * pad
+  bh <- f$label * 1.15 + 2 * pad
+  gap <- f$label * 0.35
+  pn <- .cws_panel(f, fr, br, top = max(c(0, d$value)), room = if (no_pill) 2 * k else bh + gap + 2 * k)
   pw <- pn$w; ph <- pn$h; ylim <- pn$ylim
+  if (!no_pill) .cws_pill_fits(pw_, pw)
   xlim <- range(as.numeric(dates)) + c(-0.5, 0.5) * step
-  # the first bar starts right of the y labels (the top one sits above every bar)
-  lw <- max(vapply(utils::head(ylab, -1L), function(s) .cws_tw(s, "Satoshi", f$axis), numeric(1))) + 14 * k
+  # the first bar starts right of the y labels (the top one sits above every bar); with the x axis alone, a small gap
+  lw <- if (xonly) 10 * k else
+    max(vapply(utils::head(ylab, -1L), function(s) .cws_tw(s, "Satoshi", f$axis), numeric(1))) + 14 * k
   xlim[1] <- xlim[1] - diff(xlim) * lw / (pw - lw)
   X <- function(x) (as.numeric(x) - xlim[1]) / diff(xlim) * pw
   Y <- function(y) (y - ylim[1]) / diff(ylim) * ph
   Xi <- function(px) as.Date(xlim[1] + px / pw * diff(xlim), origin = "1970-01-01")
   Yi <- function(py) ylim[1] + py / ph * diff(ylim)
   xt <- .cws_xticks(min(dates), max(dates), f$xbreaks, at = dates)
-  ax <- .cws_axis_grobs(f, col, pn, br, ylab, 0, xt$at, .cws_txt(xt$labels, f), X)
+  ax <- .cws_axis_grobs(f, col, pn, br, ylab, 0, xt$at, .cws_txt(xt$labels, f), X, xonly = xonly)
   bars <- lapply(seq_len(nrow(d)), function(i) {
     c(X(d$x[i] - bw / 2), X(d$x[i] + bw / 2), sort(c(Y(0), Y(d$value[i]))))
   })
@@ -838,12 +1093,6 @@ format.chanwe_social <- function(x, ...) {
   }
   boxes <- ax$boxes
   # 1. the last value of the focus in the ink pill over its bar
-  li <- which(d$series == focus & d$date == max(d$date[d$series == focus]))[1]
-  pill_txt <- .cws_txt(.cws_minus(.cws_value(d$value[li], unit)), f)
-  pad <- 8 * k
-  pw_ <- .cws_tw(pill_txt, "Satoshi", f$label, "bold") + 2 * pad
-  bh <- f$label * 1.15 + 2 * pad
-  gap <- f$label * 0.35
   cx <- mean(bars[[li]][1:2]); tip <- bar_tip(li); up <- d$value[li] >= 0
   y0 <- if (up) tip + gap else tip - gap - bh
   cands <- list(c(cx - pw_ / 2, cx + pw_ / 2, y0, y0 + bh), c(bars[[li]][[2]] - pw_, bars[[li]][[2]], y0, y0 + bh),
@@ -851,7 +1100,7 @@ format.chanwe_social <- function(x, ...) {
   sc <- vapply(cands, function(b) min(clear(b, li), .cws_clear_box(b, boxes), 3 * gap) +
                  (if (.cws_inside(b, pw, ph, 0)) 0 else -1e3), numeric(1))
   pb <- cands[[which.max(sc)]]
-  boxes$pill <- pb
+  if (!no_pill) boxes$pill <- pb
   # 2. the one note, over (or beside) the focus bar of its date
   note_layer <- NULL
   if (!is.null(note)) {
@@ -925,10 +1174,7 @@ format.chanwe_social <- function(x, ...) {
     geom_chanwe_col(ggplot2::aes(fill = .data$fill), width = bw, position = "identity", radius = 4 * k) +
     ggplot2::scale_fill_identity() +
     label_layer + note_layer +
-    ggplot2::annotate("label", x = as.Date(Xi(mean(pb[1:2])), origin = "1970-01-01"), y = Yi(mean(pb[3:4])),
-                      label = pill_txt, hjust = 0.5, vjust = 0.5, family = "Satoshi", fontface = "bold",
-                      size = f$label, size.unit = "pt", fill = col$pill_bg, colour = col$pill_fg, border.colour = NA,
-                      label.r = grid::unit(6 * k, "pt"), label.padding = grid::unit(pad, "pt")) +
+    (if (!no_pill) .cws_pill_layer(pb, pill_txt, f, col, pad, Xi, Yi)) +
     ggplot2::coord_cartesian(xlim = as.Date(xlim, origin = "1970-01-01"), ylim = ylim, expand = FALSE,
                              clip = "off") +
     ggplot2::theme_void(base_family = "Satoshi") +
@@ -960,7 +1206,8 @@ format.chanwe_social <- function(x, ...) {
 #'
 #' @param data A data frame with columns `date` (Date), `series` (the label written next to each line) and
 #'   `value` (numeric).
-#' @param title The finding, in a sentence; a space before «%» becomes a no-break space.
+#' @param title The finding, in a sentence; a space before «%» becomes a no-break space. `NULL` (and ignored) with
+#'   `style = "transparent"`, like `subtitle`, `source`, `site` and `eyebrow`.
 #' @param subtitle The measure, its unit and the period.
 #' @param source The source, written after the «FUENTE» pill.
 #' @param focus The series drawn in orange; default the first in `data`.
@@ -968,23 +1215,47 @@ format.chanwe_social <- function(x, ...) {
 #'   with a leader at that date on the focus series; `"\n"` breaks its lines.
 #' @param unit The unit after each number (`"%"`, `"p.p."`), or `""` for none.
 #' @param format One of [chanwe_social_formats()]: `"portrait"` (default), `"story"`, `"square"`, `"desktop"`,
-#'   `"print"` or `"print_landscape"`.
+#'   `"print"` or `"print_landscape"`; with `style = "transparent"` also `"graphic"` (1080 x 720) or
+#'   `"graphic_wide"` (1080 x 540), which take only that style. The transparent style draws a PNG: not on the A4
+#'   pages.
 #' @param style `"C"` (default: a dark ink header band, white title), `"A"` (a light ground with the chart on a
 #'   white card), `"D"` (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
 #'   `"obsidian"` (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
 #'   the other series, a white value pill) and `"orange"` («naranja a sangre»: the brand orange from edge to edge,
 #'   every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).
+#'   `"transparent"` draws the chart alone on a clear ground, for a social piece that carries its own ground, title
+#'   and source (Ale, 2026-12-12): no card, band, tab, header or footer, no y axis and no gridlines; only the
+#'   lines, the x axis and the last-value pill, with a vertical gradient under the focus line in its colour (35 %
+#'   at the top to nothing at the baseline; bars take none). The data's top sits just under the image's top, with
+#'   only the room the pill or the last dot needs. Its colours follow `tone`. The PNG has a real alpha channel.
 #' @param site Text on the right of the footer, in mono (Radar passes `"radar.chanwe.ar"`); `NULL` for none.
 #' @param eyebrow An optional mono line above the title (styles A and C), e.g. `PRECIOS · RADAR`.
 #' @param kind `"line"` (default) or `"bar"`. Bars follow the chanwer bar grammar (the value end rounded, negative
 #'   values below the zero line): one series is slate with its last date in orange; two or three series are
 #'   grouped by date, the focus orange and the others slate, each named over one of its bars, or, when the names
 #'   cannot sit clear of the bars, in a pill legend under the header. Bars take at most three series and 24 dates
-#'   (36 on `desktop` and the A4 pages); more is an error. The note marks the focus bar of its date.
+#'   (36 on `desktop` and the A4 pages); more is an error. The note marks the focus bar of its date. `"step"`
+#'   draws each series as steps: a value holds until the next date, where the line moves straight up or down
+#'   (for a policy rate, give only the dates where it changed and a last row at the end date).
+#' @param tone For `style = "transparent"`, the ground the image will sit on: `"dark"` (default; obsidian, the
+#'   dusk or a photograph: an orange focus, the dark theme's light slates, a white x axis), `"light"`
+#'   (the slate ground: an orange focus, a slate x axis) or `"orange"` (the brand orange: everything white). Ignored
+#'   (and not checked) by the other styles.
+#' @param pill The text of the last-value pill (`"$1,6 billones"`, `"4,14%"`), written as given; `NULL` (default,
+#'   or `TRUE`) for the last value with its unit; `FALSE` (or a blank string) for no pill, when the piece around the
+#'   chart already says the number (the end dot and the highlighted last bar stay; bars then keep no room above the
+#'   tallest one). A text wider than the chart is an error.
+#' @param signed For one series of bars, `TRUE` colours each bar by its sign, over the zero line: the brand's
+#'   `kpi-green` up and `kpi-red` down (on the dark tones the dark theme's `signal-ok` and `signal-fail`; on orange,
+#'   white up and ink down). Default `FALSE`.
+#' @param end_labels For lines and steps, `TRUE` writes each series' name and last value right of its last point,
+#'   in its colour («Brent 95», «WTI 89»), in place of the pill and the names along the lines. Default `FALSE`.
+#'   A label wider than 60 % of the chart is an error: shorten the series' name.
 #' @return An object of class `chanwe_social`: `grob` (the gTree), `plot` (the ggplot of the body), `width`,
-#'   `height`, `unit`, `file` (`"png"` or `"pdf"`), `format`, `style`, `kind` (`"plot"`), `chart` (`"line"` or
-#'   `"bar"`), `legend` (whether bars needed the pill legend) and `layout` (the header's and
-#'   the body's share of the height). Print it to draw it; save it with [chanwe_social_save()].
+#'   `height`, `unit`, `file` (`"png"` or `"pdf"`), `format`, `style`, `tone`, `kind` (`"plot"`), `chart`
+#'   (`"line"`, `"bar"` or `"step"`), `legend` (whether bars needed the pill legend), `layout` (the header's and the body's
+#'   share of the height), `frame` (the names of the frame's pieces drawn: none in the transparent style) and
+#'   `colours` (the body's colours by role). Print it to draw it; save it with [chanwe_social_save()].
 #' @seealso [chanwe_social_table()], [chanwe_social_save()], [chanwe_social_formats()].
 #' @export
 #' @examples
@@ -998,17 +1269,41 @@ format.chanwe_social <- function(x, ...) {
 #'                         "IPC y n\u00facleo, interanual, %", "INDEC, IPC",
 #'                         site = "radar.chanwe.ar")
 #' chanwe_social_save(x, tempfile(fileext = ".png"))
+#' # the chart alone, for a chanwe-post piece on obsidian
+#' ipc <- d[d$series == "IPC", ]
+#' g <- chanwe_social_plot(ipc, NULL, NULL, NULL, style = "transparent", tone = "dark",
+#'                         format = "graphic")
+#' chanwe_social_save(g, tempfile(fileext = ".png"))   # 3240 x 2160, with alpha
 #' }
 chanwe_social_plot <- function(data, title, subtitle, source, focus = NULL, note = NULL, unit = "%",
                                format = "portrait", style = "C", site = NULL, eyebrow = NULL,
-                               kind = c("line", "bar")) {
+                               kind = c("line", "bar", "step"), tone = "dark", pill = NULL, signed = FALSE,
+                               end_labels = FALSE) {
   fn <- "chanwe_social_plot"
-  if (!is.character(kind) || !length(kind) || !kind[[1]] %in% c("line", "bar") || length(kind) > 2L) {
-    stop(sprintf("%s(): `kind` must be \"line\" or \"bar\".", fn), call. = FALSE)
+  if (!is.character(kind) || !length(kind) || !kind[[1]] %in% c("line", "bar", "step") || length(kind) > 3L) {
+    stop(sprintf("%s(): `kind` must be \"line\", \"bar\" or \"step\".", fn), call. = FALSE)
   }
   kind <- kind[[1]]
-  d <- .cws_check(data, title, subtitle, source, unit, format, style, site, eyebrow, fn)
+  # TRUE is the default pill; FALSE or a blank string hides it; any other string is written as given
+  text_pill <- is.character(pill) && length(pill) == 1L && !is.na(pill)
+  if (isTRUE(pill)) pill <- NULL else if (isFALSE(pill) || (text_pill && !nzchar(trimws(pill)))) pill <- FALSE else
+    if (!is.null(pill) && !text_pill) {
+      stop(sprintf(paste0("%s(): `pill` must be a string, TRUE or NULL (the last value with its unit), or FALSE or ",
+                          "\"\" (no pill)."), fn), call. = FALSE)
+    }
+  for (a in c("signed", "end_labels")) {
+    v <- get(a)
+    if (!is.logical(v) || length(v) != 1L || is.na(v)) {
+      stop(sprintf("%s(): `%s` must be TRUE or FALSE.", fn, a), call. = FALSE)
+    }
+  }
+  if (signed && kind != "bar") stop(sprintf("%s(): `signed` takes kind = \"bar\".", fn), call. = FALSE)
+  if (end_labels && kind == "bar") stop(sprintf("%s(): `end_labels` takes lines or steps.", fn), call. = FALSE)
+  d <- .cws_check(data, title, subtitle, source, unit, format, style, site, eyebrow, fn, tone)
   series <- unique(d$series[is.finite(d$value)])
+  if (signed && length(series) > 1L) {
+    stop(sprintf("%s(): `signed` bars take one series; `data` has %d.", fn, length(series)), call. = FALSE)
+  }
   if (is.null(focus)) focus <- series[[1]]
   if (!is.character(focus) || length(focus) != 1L || !focus %in% series) {
     stop(sprintf("%s(): `focus` must be one of the series: %s.", fn, paste(series, collapse = ", ")), call. = FALSE)
@@ -1022,6 +1317,7 @@ chanwe_social_plot <- function(data, title, subtitle, source, focus = NULL, note
   }
   f <- .cws_formats[[format]]
   s <- .cws_styles()[[style]]
+  s$tone <- tone
   if (kind == "bar") {
     if (length(series) > 3L) {
       stop(sprintf("%s(): bars take one to three series; `data` has %d. Use kind = \"line\".", fn, length(series)),
@@ -1033,15 +1329,17 @@ chanwe_social_plot <- function(data, title, subtitle, source, focus = NULL, note
                    fn, nd, format, f$max_bars), call. = FALSE)
     }
   }
-  fr <- .cws_frame(f, s, .cws_nbsp(title), subtitle, source, eyebrow, site)
+  if (!is.null(title)) title <- .cws_nbsp(title)
+  fr <- .cws_frame(f, s, title, subtitle, source, eyebrow, site)
   legend_used <- FALSE
-  if (kind == "line") {
-    body <- .cws_plot_body(d, focus, note, unit, f, fr)
+  if (kind == "step") d <- .cws_steps(d)
+  if (kind != "bar") {
+    body <- .cws_plot_body(d, focus, note, unit, f, fr, pill = pill, end_labels = end_labels)
   } else {
-    r <- .cws_bar_body(d, focus, note, unit, f, fr)
+    r <- .cws_bar_body(d, focus, note, unit, f, fr, pill = pill, signed = signed)
     if (!is.null(r$legend)) {
-      fr <- .cws_frame(f, s, .cws_nbsp(title), subtitle, source, eyebrow, site, legend = r$legend)
-      r <- .cws_bar_body(d, focus, note, unit, f, fr, legend = TRUE)
+      fr <- .cws_frame(f, s, title, subtitle, source, eyebrow, site, legend = r$legend)
+      r <- .cws_bar_body(d, focus, note, unit, f, fr, legend = TRUE, pill = pill, signed = signed)
       legend_used <- TRUE
     }
     body <- r
@@ -1066,6 +1364,7 @@ chanwe_social_plot <- function(data, title, subtitle, source, focus = NULL, note
 #'   follow the order the series first appear in.
 #' @param unit The unit, said in the subtitle; the cells show bare numbers. Kept for symmetry with
 #'   [chanwe_social_plot()].
+#' @param tone For `style = "transparent"`: `"dark"`, `"light"` or `"orange"` (see [chanwe_social_plot()]).
 #' @param highlight `"max"` (default), `"min"` or `"none"`: which value of each month is set in ink.
 #' @return An object of class `chanwe_social` (see [chanwe_social_plot()]).
 #' @seealso [chanwe_social_plot()], [chanwe_social_save()].
@@ -1082,15 +1381,16 @@ chanwe_social_plot <- function(data, title, subtitle, source, focus = NULL, note
 #' chanwe_social_save(x, tempfile(fileext = ".png"))
 #' }
 chanwe_social_table <- function(data, title, subtitle, source, unit = "%", highlight = "max",
-                                format = "portrait", style = "C", site = NULL, eyebrow = NULL) {
+                                format = "portrait", style = "C", site = NULL, eyebrow = NULL, tone = "dark") {
   fn <- "chanwe_social_table"
-  d <- .cws_check(data, title, subtitle, source, unit, format, style, site, eyebrow, fn)
+  d <- .cws_check(data, title, subtitle, source, unit, format, style, site, eyebrow, fn, tone)
   if (!is.character(highlight) || length(highlight) != 1L || !highlight %in% c("max", "min", "none")) {
     stop(sprintf("%s(): `highlight` must be \"max\", \"min\" or \"none\".", fn), call. = FALSE)
   }
   f <- .cws_formats[[format]]
   s <- .cws_styles()[[style]]
-  fr <- .cws_frame(f, s, .cws_nbsp(title), subtitle, source, eyebrow, site)
+  s$tone <- tone
+  fr <- .cws_frame(f, s, if (is.null(title)) NULL else .cws_nbsp(title), subtitle, source, eyebrow, site)
   body <- .cws_table_body(d, highlight, f, fr)
   .cws_build("table", f, s, fr, body, format, style)
 }
@@ -1151,14 +1451,17 @@ chanwe_social_table <- function(data, title, subtitle, source, unit = "%", highl
 #' Save a Social or Print Template
 #'
 #' Writes a [chanwe_social_plot()] or [chanwe_social_table()] at its format's exact size: a PNG through ragg
-#' (`portrait`, `story`, `square`, `desktop`), or a vector PDF of an A4 page (`print`, `print_landscape`) with the
-#' brand fonts embedded, the way [chanwe_save()] writes one (Typst, or cairo as a fallback).
+#' (`portrait`, `story`, `square`, `desktop`, and `graphic` and `graphic_wide` for the transparent style), or a
+#' vector PDF of an A4 page (`print`, `print_landscape`) with the brand fonts embedded, the way [chanwe_save()]
+#' writes one (Typst, or cairo as a fallback).
 #'
 #' @param x A `chanwe_social` object.
 #' @param path The output path; `.png` for the screen formats, `.pdf` for the print ones.
 #' @param scale For a PNG, the pixels per unit: the default 2 writes a portrait at 2160 x 2700 px with every size
 #'   doubled and the layout unchanged, so it stays sharp on 3x phone screens and after Instagram's or LinkedIn's
-#'   recompression; `1` writes the format's own size. Ignored for a PDF (vector).
+#'   recompression; `1` writes the format's own size. The transparent style defaults to 3 (`graphic` at
+#'   3240 x 2160 px), since a social piece scales it down; its area's fine dither does not compress, so a line
+#'   chart is about 0.5 to 1.1 MB (bars, which take no area, under 0.1 MB). Ignored for a PDF (vector).
 #' @return `path`, invisibly.
 #' @export
 #' @examples
@@ -1167,13 +1470,15 @@ chanwe_social_table <- function(data, title, subtitle, source, unit = "%", highl
 #' chanwe_social_save(x, "tabla.png")              # 2160 x 2700
 #' chanwe_social_save(x, "tabla-1x.png", scale = 1) # 1080 x 1350
 #' }
-chanwe_social_save <- function(x, path, scale = 2) {
+chanwe_social_save <- function(x, path, scale = NULL) {
   if (!inherits(x, "chanwe_social")) {
     stop("chanwe_social_save(): `x` must come from chanwe_social_plot() or chanwe_social_table().", call. = FALSE)
   }
   if (!is.character(path) || length(path) != 1L || !nzchar(path)) {
     stop("chanwe_social_save(): `path` must be a file path.", call. = FALSE)
   }
+  # the chart alone is scaled down inside a social piece: three device pixels per unit keep it sharp there
+  if (is.null(scale)) scale <- if (identical(x$style, "transparent")) 3 else 2
   if (!is.numeric(scale) || length(scale) != 1L || !is.finite(scale) || scale <= 0 || scale > 4) {
     stop("chanwe_social_save(): `scale` must be a number above 0 and at most 4.", call. = FALSE)
   }

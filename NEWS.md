@@ -1,3 +1,61 @@
+# chanwer 3.8.0
+
+- **The transparent chart draws no shadow** (Ale, 2026-12-12: «el gráfico quedó medio raro, sacá la sombra»): the
+  soft shadow under the lines, the dots and the bars is gone, with its code; the series sit directly on the ground.
+  The sharpness (3 pixels per unit) and the dithered area stay. The mentions of the shadow below are history.
+- **The transparent chart, fine-tuned** (a review of 2026-12-12; nothing that drew correctly changes its look). An
+  all-negative line near zero keeps its x axis (the top trim pushed the zero line out of the image). An end label
+  wider than 60 % of the chart, or a `pill` text wider than the chart, stops with a message that says what to shorten
+  (the first crashed inside `findInterval()`, the second was cut at the image's edge). A single point is labelled
+  with its own month and its tick sits under the dot, and the build no longer prints ggplot2's «only one
+  observation». The line shadows lie under the x axis, as the bars' do, so the axis stays white where a line rests
+  on it. The area's dither is one raster row per device pixel at the default scale of 3 (it was 1.5 pixels a row,
+  so rows came out one or two pixels tall); the file grows about 20 %: a line chart is 0.5 to 1.1 MB, since the
+  dither does not compress (bars, which take no area, under 0.1 MB). `tone` is checked only for
+  `style = "transparent"`, as documented; `pill = TRUE` is the default pill and a blank string hides it. The
+  shadow's and the area's numbers are named in `.cws_fx`, and the pill legend and the pill are one helper each (28
+  renders byte-identical before and after).
+- **A transparent chart for social pieces** (Ale, 2026-12-12): `chanwe_social_plot(style = "transparent")` (and
+  `chanwe_social_table()`) draws the chart alone on a clear ground, for a piece that carries its own ground, title
+  and source (chanwe-post's `graphic`, Instagram, LinkedIn): no card, outline, band, tab, eyebrow, title, subtitle or
+  source (`title`, `subtitle` and `source` may be `NULL`); only the lines, the x axis and the
+  last-value pill, with a vertical gradient under the focus line in its colour, from 35 % at the top of the area to
+  nothing at the baseline (bars take none). A new `tone` picks the colours for the ground: `"dark"` (default; on
+  obsidian, the dusk or a photograph: the orange focus, the dark theme's light slates and text), `"light"` (on the
+  slate ground: the orange focus, slate text) or `"orange"` (on the brand orange: everything white). There is no
+  ground halo under the focus line, since the ground is unknown.
+  `chanwe_social_save()` writes the PNG with a real alpha channel.
+- **The transparent chart keeps the x axis alone** (Ale, 2026-12-12: «it is removing the y axis and horizontal lines
+  only»): no gridlines, no y axis and no y labels (the last-value pill carries the value and its unit). The x axis
+  (baseline, ticks and date labels) is at full contrast in one ink per tone, so it reads on a photograph too: white
+  on dark and on orange, `fg-muted` on light. Bars take the same. The framed styles are unchanged.
+- **The transparent chart sits close to its number** (Ale, 2026-12-12: «the plots should be closer to the main big
+  number»): with no top label to keep room for, the data's top sits just under the image's top, with only the room
+  the last-value pill (bars) or the last dot (lines) needs, in every format. On orange, a single series' bars are
+  white at 55 % so its last bar, white, stands out.
+- **The transparent chart is sharp and lifted** (Ale, 2026-12-12: «the plot in the heart of the post has to be super
+  sharp, with a subtle shadow effect»): `chanwe_social_save()` writes it at 3 pixels per unit by default (`graphic`
+  at 3240 × 2160, every size scaled, the layout the same; the other styles keep 2), so it stays crisp when a piece
+  scales it down. Its series sit on a soft shadow a few pixels down (eight widening layers at about 3 % each; black
+  on dark, ink on light and orange), and the area under the focus line is a dithered fade, which shows no bands.
+- **Gallery polish** (Ale, 2026-12-12): the area under a step follows the steps (it took the diagonals between
+  them); `pill = FALSE` (or `""`) draws no pill when the piece already says the number (the end dot and the
+  highlighted last bar stay, and bars keep no room above the tallest one); on dark the second series is white at
+  85 % (line and end label), so it reads on a photograph.
+- **Steps, signed bars, end labels and a pill text** for `chanwe_social_plot()` (Ale, 2026-12-12, the chart
+  gallery): `kind = "step"` holds each value until the next date (a policy rate); `signed = TRUE` colours one
+  series of bars by sign over the zero line, `kpi-green` up and `kpi-red` down (the dark theme's `signal-ok` and
+  `signal-fail` on dark, white and ink on orange); `end_labels = TRUE` writes each line's name and last value at its
+  end («Brent 95», «WTI 89») in its colour, in place of the pill; `pill` writes the pill's text as given
+  («$1,6 billones», «4,14%»).
+- Two formats for the chart alone, which take only the transparent style: `graphic` (1080 × 720, 3:2) and
+  `graphic_wide` (1080 × 540, 2:1), sized for chanwe-post's graphic box (about 980 px wide, 430–600 px tall) with
+  the type a step above the phone formats. The transparent style also draws on `portrait`, `story`, `square` and
+  `desktop`, the chart filling the canvas inside the margins and the story's reserved zones; not on the A4 pages.
+- The last-value pill moves up or down the right edge, half a gap at a time, then beside the dot shifted up or down,
+  when the line crosses all three of the near spots (a jagged series near its end), until it clears the line;
+  `x$pill_clear` says how far it sits from the lines.
+
 # chanwer 3.7.0
 
 - **Templates for social media, screens and print** (Radar Task 311, decisions D145–D151): `chanwe_social_plot()`

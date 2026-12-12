@@ -14,14 +14,16 @@ chanwe_social_table(
   format = "portrait",
   style = "C",
   site = NULL,
-  eyebrow = NULL
+  eyebrow = NULL,
+  tone = "dark"
 )
 }
 \arguments{
 \item{data}{A data frame with columns \code{date} (Date), \code{series} (the row label) and \code{value} (numeric). Rows
 follow the order the series first appear in.}
 
-\item{title}{The finding, in a sentence; a space before «\%» becomes a no-break space.}
+\item{title}{The finding, in a sentence; a space before «\%» becomes a no-break space. \code{NULL} (and ignored) with
+\code{style = "transparent"}, like \code{subtitle}, \code{source}, \code{site} and \code{eyebrow}.}
 
 \item{subtitle}{The measure, its unit and the period.}
 
@@ -33,17 +35,26 @@ follow the order the series first appear in.}
 \item{highlight}{\code{"max"} (default), \code{"min"} or \code{"none"}: which value of each month is set in ink.}
 
 \item{format}{One of \code{\link[=chanwe_social_formats]{chanwe_social_formats()}}: \code{"portrait"} (default), \code{"story"}, \code{"square"}, \code{"desktop"},
-\code{"print"} or \code{"print_landscape"}.}
+\code{"print"} or \code{"print_landscape"}; with \code{style = "transparent"} also \code{"graphic"} (1080 x 720) or
+\code{"graphic_wide"} (1080 x 540), which take only that style. The transparent style draws a PNG: not on the A4
+pages.}
 
 \item{style}{\code{"C"} (default: a dark ink header band, white title), \code{"A"} (a light ground with the chart on a
 white card), \code{"D"} (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
 \code{"obsidian"} (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
 the other series, a white value pill) and \code{"orange"} («naranja a sangre»: the brand orange from edge to edge,
-every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).}
+every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).
+\code{"transparent"} draws the chart alone on a clear ground, for a social piece that carries its own ground, title
+and source (Ale, 2026-12-12): no card, band, tab, header or footer, no y axis and no gridlines; only the
+lines, the x axis and the last-value pill, with a vertical gradient under the focus line in its colour (35 \%
+at the top to nothing at the baseline; bars take none). The data's top sits just under the image's top, with
+only the room the pill or the last dot needs. Its colours follow \code{tone}. The PNG has a real alpha channel.}
 
 \item{site}{Text on the right of the footer, in mono (Radar passes \code{"radar.chanwe.ar"}); \code{NULL} for none.}
 
 \item{eyebrow}{An optional mono line above the title (styles A and C), e.g. \verb{PRECIOS · RADAR}.}
+
+\item{tone}{For \code{style = "transparent"}: \code{"dark"}, \code{"light"} or \code{"orange"} (see \code{\link[=chanwe_social_plot]{chanwe_social_plot()}}).}
 }
 \value{
 An object of class \code{chanwe_social} (see \code{\link[=chanwe_social_plot]{chanwe_social_plot()}}).

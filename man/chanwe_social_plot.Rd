@@ -16,14 +16,19 @@ chanwe_social_plot(
   style = "C",
   site = NULL,
   eyebrow = NULL,
-  kind = c("line", "bar")
+  kind = c("line", "bar", "step"),
+  tone = "dark",
+  pill = NULL,
+  signed = FALSE,
+  end_labels = FALSE
 )
 }
 \arguments{
 \item{data}{A data frame with columns \code{date} (Date), \code{series} (the label written next to each line) and
 \code{value} (numeric).}
 
-\item{title}{The finding, in a sentence; a space before «\%» becomes a no-break space.}
+\item{title}{The finding, in a sentence; a space before «\%» becomes a no-break space. \code{NULL} (and ignored) with
+\code{style = "transparent"}, like \code{subtitle}, \code{source}, \code{site} and \code{eyebrow}.}
 
 \item{subtitle}{The measure, its unit and the period.}
 
@@ -37,13 +42,20 @@ with a leader at that date on the focus series; \code{"\\n"} breaks its lines.}
 \item{unit}{The unit after each number (\code{"\%"}, \code{"p.p."}), or \code{""} for none.}
 
 \item{format}{One of \code{\link[=chanwe_social_formats]{chanwe_social_formats()}}: \code{"portrait"} (default), \code{"story"}, \code{"square"}, \code{"desktop"},
-\code{"print"} or \code{"print_landscape"}.}
+\code{"print"} or \code{"print_landscape"}; with \code{style = "transparent"} also \code{"graphic"} (1080 x 720) or
+\code{"graphic_wide"} (1080 x 540), which take only that style. The transparent style draws a PNG: not on the A4
+pages.}
 
 \item{style}{\code{"C"} (default: a dark ink header band, white title), \code{"A"} (a light ground with the chart on a
 white card), \code{"D"} (bare, title across the width, no eyebrow), or one of two full-bleed grounds:
 \code{"obsidian"} (ink from edge to edge with the brand's dot field and sheen, dark-theme text, light slates for
 the other series, a white value pill) and \code{"orange"} («naranja a sangre»: the brand orange from edge to edge,
-every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).}
+every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).
+\code{"transparent"} draws the chart alone on a clear ground, for a social piece that carries its own ground, title
+and source (Ale, 2026-12-12): no card, band, tab, header or footer, no y axis and no gridlines; only the
+lines, the x axis and the last-value pill, with a vertical gradient under the focus line in its colour (35 \%
+at the top to nothing at the baseline; bars take none). The data's top sits just under the image's top, with
+only the room the pill or the last dot needs. Its colours follow \code{tone}. The PNG has a real alpha channel.}
 
 \item{site}{Text on the right of the footer, in mono (Radar passes \code{"radar.chanwe.ar"}); \code{NULL} for none.}
 
@@ -53,13 +65,34 @@ every text, the focus and the pills white, the other series in ink, a very light
 values below the zero line): one series is slate with its last date in orange; two or three series are
 grouped by date, the focus orange and the others slate, each named over one of its bars, or, when the names
 cannot sit clear of the bars, in a pill legend under the header. Bars take at most three series and 24 dates
-(36 on \code{desktop} and the A4 pages); more is an error. The note marks the focus bar of its date.}
+(36 on \code{desktop} and the A4 pages); more is an error. The note marks the focus bar of its date. \code{"step"}
+draws each series as steps: a value holds until the next date, where the line moves straight up or down
+(for a policy rate, give only the dates where it changed and a last row at the end date).}
+
+\item{tone}{For \code{style = "transparent"}, the ground the image will sit on: \code{"dark"} (default; obsidian, the
+dusk or a photograph: an orange focus, the dark theme's light slates, a white x axis), \code{"light"}
+(the slate ground: an orange focus, a slate x axis) or \code{"orange"} (the brand orange: everything white). Ignored
+(and not checked) by the other styles.}
+
+\item{pill}{The text of the last-value pill (\code{"$1,6 billones"}, \code{"4,14\%"}), written as given; \code{NULL} (default,
+or \code{TRUE}) for the last value with its unit; \code{FALSE} (or a blank string) for no pill, when the piece around the
+chart already says the number (the end dot and the highlighted last bar stay; bars then keep no room above the
+tallest one). A text wider than the chart is an error.}
+
+\item{signed}{For one series of bars, \code{TRUE} colours each bar by its sign, over the zero line: the brand's
+\code{kpi-green} up and \code{kpi-red} down (on the dark tones the dark theme's \code{signal-ok} and \code{signal-fail}; on orange,
+white up and ink down). Default \code{FALSE}.}
+
+\item{end_labels}{For lines and steps, \code{TRUE} writes each series' name and last value right of its last point,
+in its colour («Brent 95», «WTI 89»), in place of the pill and the names along the lines. Default \code{FALSE}.
+A label wider than 60 \% of the chart is an error: shorten the series' name.}
 }
 \value{
 An object of class \code{chanwe_social}: \code{grob} (the gTree), \code{plot} (the ggplot of the body), \code{width},
-\code{height}, \code{unit}, \code{file} (\code{"png"} or \code{"pdf"}), \code{format}, \code{style}, \code{kind} (\code{"plot"}), \code{chart} (\code{"line"} or
-\code{"bar"}), \code{legend} (whether bars needed the pill legend) and \code{layout} (the header's and
-the body's share of the height). Print it to draw it; save it with \code{\link[=chanwe_social_save]{chanwe_social_save()}}.
+\code{height}, \code{unit}, \code{file} (\code{"png"} or \code{"pdf"}), \code{format}, \code{style}, \code{tone}, \code{kind} (\code{"plot"}), \code{chart}
+(\code{"line"}, \code{"bar"} or \code{"step"}), \code{legend} (whether bars needed the pill legend), \code{layout} (the header's and the body's
+share of the height), \code{frame} (the names of the frame's pieces drawn: none in the transparent style) and
+\code{colours} (the body's colours by role). Print it to draw it; save it with \code{\link[=chanwe_social_save]{chanwe_social_save()}}.
 }
 \description{
 Draws dated series as a finished image in the Chanwe frame: an orange tab, a header that states the finding,
@@ -93,6 +126,11 @@ x <- chanwe_social_plot(d, "La inflaci\u00f3n baj\u00f3 al 30 \%",
                         "IPC y n\u00facleo, interanual, \%", "INDEC, IPC",
                         site = "radar.chanwe.ar")
 chanwe_social_save(x, tempfile(fileext = ".png"))
+# the chart alone, for a chanwe-post piece on obsidian
+ipc <- d[d$series == "IPC", ]
+g <- chanwe_social_plot(ipc, NULL, NULL, NULL, style = "transparent", tone = "dark",
+                        format = "graphic")
+chanwe_social_save(g, tempfile(fileext = ".png"))   # 3240 x 2160, with alpha
 }
 }
 \seealso{
