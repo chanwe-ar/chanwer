@@ -510,6 +510,8 @@ chanwe_social_formats <- function() {
                       tone = s$tone),
                  class = "chanwe_social")
   if (axes) x$axes <- list(y = body$ylabels, x = body$xlabels, breaks = body$ybreaks)
+  # how far the last-value pill sits from the lines (canvas px; 0 means it touches one): line charts only
+  if (!is.null(body$pill_clear)) x$pill_clear <- body$pill_clear
   x
 }
 
@@ -760,10 +762,11 @@ format.chanwe_social <- function(x, ...) {
   score <- function(cs) vapply(cs, function(b) min(.cws_clear_pts(b, all_x, all_y), .cws_clear_box(b, boxes),
                                                     3 * gap) + if (.cws_inside(b, pw, ph, 0)) 0 else -1e3, numeric(1))
   sc <- score(cands)
-  # when the line crosses all three (a jagged series near its end, the pill on the line), farther spots above
-  # and below, then beside the dot shifted up or down: the nearest that clears it by half `gap` wins
+  # when the line crosses all three (a jagged series near its end, the pill on the line), the pill moves up or
+  # down its right edge, half a `gap` at a time, then beside the dot shifted up or down: the nearest spot inside
+  # the plot that clears the line by half `gap` wins
   if (max(sc) < 3 * k) {
-    for (m in c(2, 3, 4)) {
+    for (m in seq(1.5, 12, by = 0.5)) {
       cands[[paste0("above", m)]] <- c(pw - bw, pw, ly + m * gap, ly + m * gap + bh)
       cands[[paste0("below", m)]] <- c(pw - bw, pw, ly - m * gap - bh, ly - m * gap)
     }
@@ -774,6 +777,7 @@ format.chanwe_social <- function(x, ...) {
     if (any(sc >= gap / 2)) sc <- as.numeric(seq_along(sc) == which(sc >= gap / 2)[1])
   }
   pb <- cands[[which.max(sc)]]
+  pill_clear <- .cws_clear_pts(pb, all_x, all_y)
   boxes$pill <- pb
   boxes$dot <- c(lx - r_halo, lx + r_halo, ly - r_halo, ly + r_halo)
   # 2. the one annotation: the editorial note with a 1.5 px leader
@@ -888,7 +892,8 @@ format.chanwe_social <- function(x, ...) {
                              clip = "off") +
     ggplot2::theme_void(base_family = "Satoshi") +
     ggplot2::theme(plot.margin = ggplot2::margin(0, 0, 0, 0))
-  list(plot = p, panel = pn, under = ax$under, over = ax$over, ybreaks = br, ylabels = ylab, xlabels = xt$labels)
+  list(plot = p, panel = pn, under = ax$under, over = ax$over, ybreaks = br, ylabels = ylab, xlabels = xt$labels,
+       pill_clear = pill_clear)
 }
 
 # -- bars -----------------------------------------------------------------------------------------------
