@@ -453,6 +453,8 @@ chanwe_social_formats <- function() {
   col$axis <- col$base <- switch(s$tone, light = .cw_tk("fg-muted"), .cw_tk("pure-white"))
   # on orange the single series' bars are white like its last one: the others step back to white at 55 %
   if (identical(s$tone, "orange")) col$bar_single <- .cw_alpha(.cw_tk("pure-white"), 0.55)
+  # on dark the second series is white at 85 %: the dark theme's slate fades out on a photograph
+  if (identical(s$tone, "dark")) col$others[1] <- .cw_alpha(.cw_tk("pure-white"), 0.85)
   # a soft shadow under the series lifts them off the ground (Ale, 2026-12-12): black on dark, ink elsewhere
   col$shadow <- if (identical(s$tone, "dark")) .cw_tk("pure-black") else .cw_tk("ink")
   body_bot <- f$bottom + M * 0.5
@@ -498,7 +500,12 @@ chanwe_social_formats <- function() {
   if (w <= 0 || h <= 0) return(NULL)
   nr <- max(2L, ceiling(h * 2)); nc <- max(2L, ceiling(w * 1.5))
   cx <- min(x) + (seq_len(nc) - 0.5) / nc * w
-  top <- stats::approx(x, y, cx, ties = max, rule = 2)$y              # the line's height over each column
+  # the line's height over each column, along its path: a step repeats a date (the old value, then the new), and
+  # the segment that starts at the last of those rows is the flat one
+  idx <- findInterval(cx, x, rightmost.closed = TRUE, all.inside = TRUE)
+  dx <- x[idx + 1L] - x[idx]
+  top <- ifelse(dx > 0, y[idx] + (y[idx + 1L] - y[idx]) * (cx - x[idx]) / ifelse(dx > 0, dx, 1),
+                pmax(y[idx], y[idx + 1L]))
   ry <- yb + h - (seq_len(nr) - 0.5) / nr * h                        # row centres, the first at the top
   a <- 0.35 * 255 * (ry - yb) / h
   i <- seq_len(nr * nc)
@@ -860,7 +867,7 @@ format.chanwe_social <- function(x, ...) {
   last <- fd[nrow(fd), ]
   lx <- X(last$date); ly <- Y(last$value)
   pb <- NULL; pill_clear <- NA_real_
-  if (!end_labels) {
+  if (!end_labels && !isFALSE(pill)) {
   pill_txt <- .cws_txt(if (is.null(pill)) .cws_minus(.cws_value(last$value, unit)) else pill, f)
   pad <- 8 * k
   bw <- .cws_tw(pill_txt, "Satoshi", f$label, "bold") + 2 * pad
@@ -1066,12 +1073,13 @@ format.chanwe_social <- function(x, ...) {
   xonly <- isTRUE(fr$xonly)
   # the focus' last value, in the ink pill over its bar: the transparent style keeps the room for it over the top
   li <- which(d$series == focus & d$date == max(d$date[d$series == focus]))[1]
-  pill_txt <- .cws_txt(if (is.null(pill)) .cws_minus(.cws_value(d$value[li], unit)) else pill, f)
+  no_pill <- isFALSE(pill)
+  pill_txt <- .cws_txt(if (is.null(pill) || no_pill) .cws_minus(.cws_value(d$value[li], unit)) else pill, f)
   pad <- 8 * k
   pw_ <- .cws_tw(pill_txt, "Satoshi", f$label, "bold") + 2 * pad
   bh <- f$label * 1.15 + 2 * pad
   gap <- f$label * 0.35
-  pn <- .cws_panel(f, fr, br, top = max(c(0, d$value)), room = bh + gap + 2 * k)
+  pn <- .cws_panel(f, fr, br, top = max(c(0, d$value)), room = if (no_pill) 2 * k else bh + gap + 2 * k)
   pw <- pn$w; ph <- pn$h; ylim <- pn$ylim
   xlim <- range(as.numeric(dates)) + c(-0.5, 0.5) * step
   # the first bar starts right of the y labels (the top one sits above every bar); with the x axis alone, a small gap
@@ -1103,7 +1111,7 @@ format.chanwe_social <- function(x, ...) {
   sc <- vapply(cands, function(b) min(clear(b, li), .cws_clear_box(b, boxes), 3 * gap) +
                  (if (.cws_inside(b, pw, ph, 0)) 0 else -1e3), numeric(1))
   pb <- cands[[which.max(sc)]]
-  boxes$pill <- pb
+  if (!no_pill) boxes$pill <- pb
   # 2. the one note, over (or beside) the focus bar of its date
   note_layer <- NULL
   if (!is.null(note)) {
@@ -1177,10 +1185,11 @@ format.chanwe_social <- function(x, ...) {
     geom_chanwe_col(ggplot2::aes(fill = .data$fill), width = bw, position = "identity", radius = 4 * k) +
     ggplot2::scale_fill_identity() +
     label_layer + note_layer +
-    ggplot2::annotate("label", x = as.Date(Xi(mean(pb[1:2])), origin = "1970-01-01"), y = Yi(mean(pb[3:4])),
-                      label = pill_txt, hjust = 0.5, vjust = 0.5, family = "Satoshi", fontface = "bold",
-                      size = f$label, size.unit = "pt", fill = col$pill_bg, colour = col$pill_fg, border.colour = NA,
-                      label.r = grid::unit(6 * k, "pt"), label.padding = grid::unit(pad, "pt")) +
+    (if (!no_pill) ggplot2::annotate("label", x = as.Date(Xi(mean(pb[1:2])), origin = "1970-01-01"),
+                                     y = Yi(mean(pb[3:4])), label = pill_txt, hjust = 0.5, vjust = 0.5,
+                                     family = "Satoshi", fontface = "bold", size = f$label, size.unit = "pt",
+                                     fill = col$pill_bg, colour = col$pill_fg, border.colour = NA,
+                                     label.r = grid::unit(6 * k, "pt"), label.padding = grid::unit(pad, "pt"))) +
     ggplot2::coord_cartesian(xlim = as.Date(xlim, origin = "1970-01-01"), ylim = ylim, expand = FALSE,
                              clip = "off") +
     ggplot2::theme_void(base_family = "Satoshi") +
@@ -1248,7 +1257,8 @@ format.chanwe_social <- function(x, ...) {
 #'   (the slate ground: an orange focus, slate text) or `"orange"` (the brand orange: everything white). Ignored
 #'   by the other styles.
 #' @param pill The text of the last-value pill (`"$1,6 billones"`, `"4,14%"`), written as given; `NULL` (default)
-#'   for the last value with its unit.
+#'   for the last value with its unit; `FALSE` (or `""`) for no pill, when the piece around the chart already says
+#'   the number (the end dot and the highlighted last bar stay; bars then keep no room above the tallest one).
 #' @param signed For one series of bars, `TRUE` colours each bar by its sign, over the zero line: the brand's
 #'   `kpi-green` up and `kpi-red` down (on the dark tones the dark theme's `signal-ok` and `signal-fail`; on orange,
 #'   white up and ink down). Default `FALSE`.
@@ -1287,7 +1297,7 @@ chanwe_social_plot <- function(data, title, subtitle, source, focus = NULL, note
     stop(sprintf("%s(): `kind` must be \"line\", \"bar\" or \"step\".", fn), call. = FALSE)
   }
   kind <- kind[[1]]
-  if (!is.null(pill)) .cws_check_text(pill, "pill", fn)
+  if (isFALSE(pill) || identical(pill, "")) pill <- FALSE else if (!is.null(pill)) .cws_check_text(pill, "pill", fn)
   for (a in c("signed", "end_labels")) {
     v <- get(a)
     if (!is.logical(v) || length(v) != 1L || is.na(v)) {

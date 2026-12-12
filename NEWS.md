@@ -23,6 +23,10 @@
   at 3240 × 2160, every size scaled, the layout the same; the other styles keep 2), so it stays crisp when a piece
   scales it down. Its series sit on a soft shadow a few pixels down (eight widening layers at about 3 % each; black
   on dark, ink on light and orange), and the area under the focus line is a dithered fade, which shows no bands.
+- **Gallery polish** (Ale, 2026-12-12): the area under a step follows the steps (it took the diagonals between
+  them); `pill = FALSE` (or `""`) draws no pill when the piece already says the number (the end dot and the
+  highlighted last bar stay, and bars keep no room above the tallest one); on dark the second series is white at
+  85 % (line and end label), so it reads on a photograph.
 - **Steps, signed bars, end labels and a pill text** for `chanwe_social_plot()` (Ale, 2026-12-12, the chart
   gallery): `kind = "step"` holds each value until the next date (a policy rate); `signed = TRUE` colours one
   series of bars by sign over the zero line, `kpi-green` up and `kpi-red` down (the dark theme's `signal-ok` and
