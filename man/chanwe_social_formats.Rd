@@ -13,8 +13,10 @@ A data frame with one row per format: \code{format}, \code{width}, \code{height}
 \description{
 The canvases \code{\link[=chanwe_social_plot]{chanwe_social_plot()}} and \code{\link[=chanwe_social_table]{chanwe_social_table()}} draw on: \code{portrait} (1080 x 1350 px, the
 default), \code{story} (1080 x 1920 px, with the top 170 px and the bottom 200 px kept clear for Instagram's
-controls), \code{square} (1080 x 1080 px), \code{desktop} (1920 x 1080 px, 16:9), and the A4 pages \code{print} and
-\code{print_landscape} (in pt, saved as vector PDF).
+controls), \code{square} (1080 x 1080 px), \code{desktop} (1920 x 1080 px, 16:9), the A4 pages \code{print} and
+\code{print_landscape} (in pt, saved as vector PDF), and two boxes for the chart alone, for \code{style = "transparent"}
+only: \code{graphic} (1080 x 720 px, 3:2) and \code{graphic_wide} (1080 x 540 px, 2:1), sized for the \code{graphic} of a
+chanwe-post piece (about 980 px wide under its big word).
 }
 \examples{
 chanwe_social_formats()

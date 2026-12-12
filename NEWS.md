@@ -1,3 +1,22 @@
+# chanwer 3.8.0
+
+- **A transparent chart for social pieces** (Ale, 2026-12-12): `chanwe_social_plot(style = "transparent")` (and
+  `chanwe_social_table()`) draws the chart alone on a clear ground, for a piece that carries its own ground, title
+  and source (chanwe-post's `graphic`, Instagram, LinkedIn): no card, outline, band, tab, eyebrow, title, subtitle or
+  source (`title`, `subtitle` and `source` may be `NULL`); only the lines, the gridlines, the axis labels and the
+  last-value pill, with a vertical gradient under the focus line in its colour, from 35 % at the top of the area to
+  nothing at the baseline (bars take none). A new `tone` picks the colours for the ground: `"dark"` (default; on
+  obsidian, the dusk or a photograph: the orange focus, the dark theme's light slates and text), `"light"` (on the
+  slate ground: the orange focus, slate text) or `"orange"` (on the brand orange: everything white). There is no
+  knockout under the y labels and no ground halo under the focus line, since the ground is unknown.
+  `chanwe_social_save()` writes the PNG with a real alpha channel.
+- Two formats for the chart alone, which take only the transparent style: `graphic` (1080 × 720, 3:2) and
+  `graphic_wide` (1080 × 540, 2:1), sized for chanwe-post's graphic box (about 980 px wide, 430–600 px tall) with
+  the type a step above the phone formats. The transparent style also draws on `portrait`, `story`, `square` and
+  `desktop`, the chart filling the canvas inside the margins and the story's reserved zones; not on the A4 pages.
+- The last-value pill tries farther spots above and below the dot, and beside it shifted up or down, when the line
+  crosses all three of the near ones (a jagged series near its end).
+
 # chanwer 3.7.0
 
 - **Templates for social media, screens and print** (Radar Task 311, decisions D145–D151): `chanwe_social_plot()`
