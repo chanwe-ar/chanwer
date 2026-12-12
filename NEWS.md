@@ -1,5 +1,8 @@
 # chanwer 3.8.0
 
+- **The transparent chart draws no shadow** (Ale, 2026-12-12: «el gráfico quedó medio raro, sacá la sombra»): the
+  soft shadow under the lines, the dots and the bars is gone, with its code; the series sit directly on the ground.
+  The sharpness (3 pixels per unit) and the dithered area stay. The mentions of the shadow below are history.
 - **The transparent chart, fine-tuned** (a review of 2026-12-12; nothing that drew correctly changes its look). An
   all-negative line near zero keeps its x axis (the top trim pushed the zero line out of the image). An end label
   wider than 60 % of the chart, or a `pill` text wider than the chart, stops with a message that says what to shorten

@@ -54,10 +54,6 @@
 
 # The transparent style's effects, in canvas units (1 unit = 1 px at scale 1) unless said.
 .cws_fx <- list(
-  shadow_drop = 4,                 # how far under its series the shadow sits
-  shadow_spread = c(1.5, 14),      # the narrowest and the widest layer, past the series' own width
-  shadow_layers = 8L,
-  shadow_alpha = 0.028,            # each layer; eight of them reach about 20 % under the series
   area_alpha = 0.35,               # the area's colour at the top of its fade
   area_rows = 3,                   # raster rows per unit: one per device pixel at the default scale of 3
   area_cols = 1.5,                 # raster columns per unit: one per two device pixels at that scale
@@ -476,8 +472,6 @@ chanwe_social_formats <- function() {
   if (identical(s$tone, "orange")) col$bar_single <- .cw_alpha(.cw_tk("pure-white"), 0.55)
   # on dark the second series is white at 85 %: the dark theme's slate fades out on a photograph
   if (identical(s$tone, "dark")) col$others[1] <- .cw_alpha(.cw_tk("pure-white"), 0.85)
-  # a soft shadow under the series lifts them off the ground (Ale, 2026-12-12): black on dark, ink elsewhere
-  col$shadow <- if (identical(s$tone, "dark")) .cw_tk("pure-black") else .cw_tk("ink")
   body_bot <- f$bottom + M * 0.5
   body_top <- H - f$top
   g <- list()
@@ -487,7 +481,7 @@ chanwe_social_formats <- function() {
     body_top <- body_top - f$axis * 1.4
   }
   usable <- H - f$safe_top - f$safe_bottom
-  list(grobs = g, col = col, area = TRUE, xonly = TRUE, shadow = TRUE,
+  list(grobs = g, col = col, area = TRUE, xonly = TRUE,
        body = c(x = M, y = body_bot, w = W - 2 * M, h = body_top - body_bot),
        layout = list(header = 0, body = (body_top - body_bot) / usable, title_lines = 0L, title_size = 0,
                      subtitle_size = 0))
@@ -766,41 +760,6 @@ format.chanwe_social <- function(x, ...) {
   list(x = out_x, y = out_y)
 }
 
-# The transparent style's soft shadow, as grobs in canvas units drawn under the data: each path (panel px) or box
-# (`c(x0, x1, y0, y1)`, panel px) again `dy` lower, in eight widening low-alpha layers, which reads as a blur
-# without a filter. `w`: each path's line width in px.
-.cws_shadow <- function(pn, colour, k, paths = list(), w = numeric(0), boxes = list(), r = 0, dots = NULL) {
-  dy <- .cws_fx$shadow_drop * k
-  # eight layers a little wider each, at a small alpha: their edges are too faint to read as rings
-  spread <- seq(.cws_fx$shadow_spread[[1]], .cws_fx$shadow_spread[[2]], length.out = .cws_fx$shadow_layers) * k
-  a <- rep(.cws_fx$shadow_alpha, .cws_fx$shadow_layers)
-  out <- list()
-  for (j in seq_along(spread)) {
-    gp <- grid::gpar(col = .cw_alpha(colour, a[[j]]), fill = NA, lineend = "round", linejoin = "round")
-    for (i in seq_along(paths)) {
-      gp$lwd <- (w[[i]] + spread[[j]]) / 0.75
-      out[[length(out) + 1L]] <- grid::polylineGrob(pn$x + paths[[i]]$x, pn$y + paths[[i]]$y - dy,
-                                                    default.units = "native", gp = gp,
-                                                    name = paste0("chanwe_social_shadow", length(out) + 1L))
-    }
-    h <- spread[[j]] / 2
-    for (b in boxes) {
-      out[[length(out) + 1L]] <- grid::roundrectGrob(
-        grid::unit(pn$x + b[[1]] - h, "native"), grid::unit(pn$y + b[[3]] - dy - h, "native"),
-        grid::unit(b[[2]] - b[[1]] + 2 * h, "native"), grid::unit(b[[4]] - b[[3]] + 2 * h, "native"), just = c(0, 0),
-        r = grid::unit(r + h, "pt"), name = paste0("chanwe_social_shadow", length(out) + 1L),
-        gp = grid::gpar(fill = .cw_alpha(colour, a[[j]]), col = NA))
-    }
-    if (!is.null(dots)) {
-      out[[length(out) + 1L]] <- grid::circleGrob(pn$x + dots$x, pn$y + dots$y - dy, r = dots$r + h,
-                                                  default.units = "native",
-                                                  name = paste0("chanwe_social_shadow", length(out) + 1L),
-                                                  gp = grid::gpar(fill = .cw_alpha(colour, a[[j]]), col = NA))
-    }
-  }
-  out
-}
-
 # The pill inside the chart, or a stop in words: a pill wider than the chart would be cut at the image's edge.
 .cws_pill_fits <- function(w, pw) {
   if (w > pw) {
@@ -889,18 +848,11 @@ format.chanwe_social <- function(x, ...) {
   lines <- lapply(split(d, d$series), function(s) .cws_dense(X(s$date), Y(s$value)))
   pts <- list(x = unlist(lapply(lines, `[[`, "x")), y = unlist(lapply(lines, `[[`, "y")))
   ax <- .cws_axis_grobs(f, col, pn, br, ylab, base, xt$at, .cws_txt(xt$labels, f), X, pts, xonly = xonly)
-  # the area, then the shadow, both under the baseline (the last of `under`), so the axis stays crisp where a
-  # line rests on it, as under the bars
+  # the area under the baseline (the last of `under`), so the axis stays crisp where a line rests on it
   lift <- list()
   if (isTRUE(fr$area)) {
     area <- .cws_area_grob(pn, col$focus, X(fd$date), Y(fd$value), Y(base))
     if (!is.null(area)) lift <- list(area)
-  }
-  if (isTRUE(fr$shadow)) {
-    fl <- fd[nrow(fd), ]
-    lift <- c(lift, .cws_shadow(pn, col$shadow, k, paths = unname(lines),
-                                w = ifelse(names(lines) == focus, 6 * k, 4 * k),
-                                dots = list(x = X(fl$date), y = Y(fl$value), r = r_dot)))
   }
   nu <- length(ax$under)
   ax$under <- c(ax$under[-nu], lift, ax$under[nu])
@@ -1135,8 +1087,6 @@ format.chanwe_social <- function(x, ...) {
     c(X(d$x[i] - bw / 2), X(d$x[i] + bw / 2), sort(c(Y(0), Y(d$value[i]))))
   })
   bar_tip <- function(i) if (d$value[i] >= 0) bars[[i]][[4]] else bars[[i]][[3]]
-  # the bars' shadow under the zero line, so the line stays crisp
-  if (isTRUE(fr$shadow)) ax$under <- c(.cws_shadow(pn, col$shadow, k, boxes = bars, r = 4 * k), ax$under)
   clear <- function(b, skip = integer(0)) {
     keep <- setdiff(seq_along(bars), skip)
     if (!length(keep)) Inf else .cws_clear_box(b, bars[keep])
