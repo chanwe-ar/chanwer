@@ -624,3 +624,61 @@ test_that("a transparent chart lifts its series on a soft shadow and saves at th
   expect_identical(dim(png::readPNG(path))[1:2], c(720L, 1080L))
   unlink(path)
 })
+
+test_that("the area under a step follows the steps, not the diagonals between them", {
+  # a step down at x = 10: from 10 to 5, then flat to x = 20
+  a <- chanwer:::.cws_area_grob(list(x = 0, y = 0), "#FD3810", c(0, 10, 10, 20), c(10, 10, 5, 5), 0)
+  rm <- as.matrix(a$raster)
+  al <- matrix(grDevices::col2rgb(rm, alpha = TRUE)[4, ], nrow = nrow(rm))
+  ry <- 10 - (seq_len(nrow(rm)) - 0.5) / nrow(rm) * 10
+  cx <- (seq_len(ncol(rm)) - 0.5) / ncol(rm) * 20
+  # after the step: clear above 5, filled under it; before it: filled up to 10
+  expect_true(all(al[ry > 5.2, cx > 10.5] == 0))
+  expect_true(all(al[ry < 4.8 & ry > 1, cx > 10.5] > 0))
+  expect_true(all(al[ry < 9.8 & ry > 6, cx < 9.5] > 0))
+  skip_without_social()
+  d <- data.frame(date = as.Date(c("2024-01-01", "2024-09-19", "2025-06-01")), series = "Fed",
+                  value = c(5.33, 4.83, 4.58))
+  x <- chanwe_social_plot(d, NULL, NULL, NULL, kind = "step", style = "transparent", format = "graphic")
+  expect_true("chanwe_social_area" %in% vapply(x$grob$children, function(g) g$name, character(1)))
+})
+
+test_that("`pill = FALSE` draws no pill and bars keep no room above the tallest one", {
+  skip_without_social()
+  d <- data.frame(date = seq(as.Date("2025-01-01"), by = "month", length.out = 12), series = "IPC",
+                  value = c(2.2, 2.4, 3.7, 2.8, 1.5, 1.6, 1.9, 1.9, 2.1, 2.3, 2.5, 2.2))
+  with <- chanwe_social_plot(d, NULL, NULL, NULL, kind = "bar", style = "transparent", format = "graphic")
+  for (off in list(FALSE, "")) {
+    b <- chanwe_social_plot(d, NULL, NULL, NULL, kind = "bar", pill = off, style = "transparent",
+                            format = "graphic")
+    expect_false("2,2 %" %in% layer_labels(b))
+    expect_false(any(grepl("2,2", layer_labels(b))))
+    expect_gt(max(d$value) / ylim_of(b)[2], 0.98)
+    expect_lt(ylim_of(b)[2], ylim_of(with)[2])
+    # the last bar stays highlighted
+    expect_identical(b$plot$data$fill[nrow(d)], with$plot$data$fill[nrow(d)])
+  }
+  l <- chanwe_social_plot(d, NULL, NULL, NULL, kind = "step", pill = FALSE, style = "transparent",
+                          format = "graphic")
+  expect_false(any(grepl("2,2", layer_labels(l))))
+})
+
+test_that("on dark the second series is white at 85 %, and close end labels keep apart", {
+  skip_without_social()
+  dt <- seq(as.Date("2025-01-01"), by = "month", length.out = 12)
+  d <- rbind(data.frame(date = dt, series = "Brent", value = seq(79, 95.3, length.out = 12)),
+             data.frame(date = dt, series = "WTI", value = seq(78.6, 95.0, length.out = 12)))
+  x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "", focus = "Brent", end_labels = TRUE,
+                          style = "transparent", tone = "dark", format = "graphic")
+  expect_identical(x$colours$others[[1]], chanwer:::.cw_alpha(chanwer:::.cw_tk("pure-white"), 0.85))
+  txt <- Filter(function(l) !is.null(l$aes_params$label) && l$aes_params$label %in% c("Brent 95", "WTI 95"),
+                x$plot$layers)
+  expect_length(txt, 2L)
+  ys <- vapply(txt, function(l) l$data$y, numeric(1))
+  yl <- ylim_of(x)
+  f <- chanwer:::.cws_formats$graphic
+  ph <- x$plot$coordinates$limits
+  # in px: at least the label's line height apart (the panel is under the image's height)
+  px <- abs(diff(ys)) / diff(yl) * (f$h - f$top)
+  expect_gt(px, f$label * 1.0)
+})

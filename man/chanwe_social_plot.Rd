@@ -75,7 +75,8 @@ dusk or a photograph: an orange focus, the dark theme's light slates, light text
 by the other styles.}
 
 \item{pill}{The text of the last-value pill (\code{"$1,6 billones"}, \code{"4,14\%"}), written as given; \code{NULL} (default)
-for the last value with its unit.}
+for the last value with its unit; \code{FALSE} (or \code{""}) for no pill, when the piece around the chart already says
+the number (the end dot and the highlighted last bar stay; bars then keep no room above the tallest one).}
 
 \item{signed}{For one series of bars, \code{TRUE} colours each bar by its sign, over the zero line: the brand's
 \code{kpi-green} up and \code{kpi-red} down (on the dark tones the dark theme's \code{signal-ok} and \code{signal-fail}; on orange,
