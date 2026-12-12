@@ -407,7 +407,7 @@ test_that("a transparent chart draws no frame: no ground, tab, title, subtitle o
   }
   # the tones read the matching palettes
   dk <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "dark", format = "graphic")
-  expect_identical(dk$colours$axis, chanwer:::.cws_col("obsidian")$axis)
+  expect_identical(dk$colours$grid, chanwer:::.cws_col("obsidian")$grid)
   or <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "orange", format = "graphic")
   expect_identical(or$colours$focus, chanwer:::.cw_tk("pure-white"))
   lt <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "light", format = "graphic")
@@ -462,7 +462,7 @@ test_that("the last-value pill clears a jagged line in every transparent format"
   }
 })
 
-test_that("a transparent chart draws a y axis with its labels left of the panel, and full gridlines", {
+test_that("a transparent chart keeps the x axis alone: no y axis, no y labels, no gridlines", {
   skip_without_social()
   d <- emae_fixture()
   for (format in c("graphic", "graphic_wide", "portrait")) for (tone in c("dark", "light", "orange")) {
@@ -471,25 +471,32 @@ test_that("a transparent chart draws a y axis with its labels left of the panel,
                             format = format)
     kids <- x$grob$children
     names <- vapply(kids, function(g) g$name, character(1))
-    expect_true("chanwe_social_yaxis" %in% names, info = info)
-    yaxis <- kids[["chanwe_social_yaxis"]]
-    ax <- grid::convertX(yaxis$x0, "native", valueOnly = TRUE)
-    # every y label ends left of the axis line, right-aligned
-    labs <- kids[grepl("^chanwe_social_ylabel", names)]
-    expect_length(labs, length(x$axes$breaks))
-    for (l in labs) {
-      expect_lt(grid::convertX(l$x, "native", valueOnly = TRUE), ax)
-      expect_identical(l$just, c(1, 0.5))
-    }
-    # the unit stands apart, above the axis; the labels are bare numbers
-    expect_true("chanwe_social_yunit" %in% names, info = info)
-    expect_false(any(grepl("índice", x$axes$y)), info = info)
-    # a gridline at every break but the baseline, across the panel, about 1.5 px
-    grids <- kids[grepl("^chanwe_social_grid", names)]
-    expect_length(grids, length(x$axes$breaks) - 1L)
-    for (g in grids) expect_equal(g$gp$lwd * 0.75, 1.5, tolerance = 0.01)
+    expect_false(any(grepl("^chanwe_social_(yaxis|ylabel|yunit|grid)", names)), info = info)
+    # no y value is written anywhere: only the x labels and the last-value pill carry text
+    texts <- unlist(lapply(kids[vapply(kids, inherits, logical(1), "text")], `[[`, "label"))
+    xl <- unlist(lapply(kids[grepl("^chanwe_social_xlabel", names)], `[[`, "label"))
+    expect_true(all(grepl("índice", setdiff(texts, xl))), info = info)
+    expect_true(all(c("chanwe_social_xaxis", "chanwe_social_xtick1", "chanwe_social_xlabel1") %in% names), info = info)
   }
-  # the framed styles keep their labels on the gridlines, inside the panel
+  # the framed styles keep their gridlines
   y <- chanwe_social_plot(d, "t", "s", "f", unit = "", style = "C")
-  expect_false("chanwe_social_yaxis" %in% vapply(y$grob$children, function(g) g$name, character(1)))
+  expect_true(any(grepl("^chanwe_social_grid", vapply(y$grob$children, function(g) g$name, character(1)))))
+})
+
+test_that("a transparent chart's x axis is at full contrast, one ink per tone", {
+  skip_without_social()
+  d <- emae_fixture()
+  ink <- c(dark = .cw_tk("pure-white"), light = .cw_tk("fg-muted"), orange = .cw_tk("pure-white"))
+  for (format in c("graphic", "portrait")) for (tone in names(ink)) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "índice", style = "transparent", tone = tone,
+                            format = format)
+    kids <- x$grob$children
+    names <- vapply(kids, function(g) g$name, character(1))
+    for (g in kids[grepl("^chanwe_social_(xaxis|xtick[0-9]+|xlabel[0-9]+)$", names)]) {
+      info <- paste(format, tone, g$name)
+      rgba <- grDevices::col2rgb(g$gp$col, alpha = TRUE)
+      expect_equal(unname(rgba[4, 1]), 255, info = info)
+      expect_equal(unname(rgba[1:3, 1]), unname(grDevices::col2rgb(ink[[tone]])[, 1]), info = info)
+    }
+  }
 })
