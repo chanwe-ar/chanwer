@@ -461,3 +461,35 @@ test_that("the last-value pill clears a jagged line in every transparent format"
     expect_gt(x$pill_clear, 0, label = paste(format, tone))
   }
 })
+
+test_that("a transparent chart draws a y axis with its labels left of the panel, and full gridlines", {
+  skip_without_social()
+  d <- emae_fixture()
+  for (format in c("graphic", "graphic_wide", "portrait")) for (tone in c("dark", "light", "orange")) {
+    info <- paste(format, tone)
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "índice", style = "transparent", tone = tone,
+                            format = format)
+    kids <- x$grob$children
+    names <- vapply(kids, function(g) g$name, character(1))
+    expect_true("chanwe_social_yaxis" %in% names, info = info)
+    yaxis <- kids[["chanwe_social_yaxis"]]
+    ax <- grid::convertX(yaxis$x0, "native", valueOnly = TRUE)
+    # every y label ends left of the axis line, right-aligned
+    labs <- kids[grepl("^chanwe_social_ylabel", names)]
+    expect_length(labs, length(x$axes$breaks))
+    for (l in labs) {
+      expect_lt(grid::convertX(l$x, "native", valueOnly = TRUE), ax)
+      expect_identical(l$just, c(1, 0.5))
+    }
+    # the unit stands apart, above the axis; the labels are bare numbers
+    expect_true("chanwe_social_yunit" %in% names, info = info)
+    expect_false(any(grepl("índice", x$axes$y)), info = info)
+    # a gridline at every break but the baseline, across the panel, about 1.5 px
+    grids <- kids[grepl("^chanwe_social_grid", names)]
+    expect_length(grids, length(x$axes$breaks) - 1L)
+    for (g in grids) expect_equal(g$gp$lwd * 0.75, 1.5, tolerance = 0.01)
+  }
+  # the framed styles keep their labels on the gridlines, inside the panel
+  y <- chanwe_social_plot(d, "t", "s", "f", unit = "", style = "C")
+  expect_false("chanwe_social_yaxis" %in% vapply(y$grob$children, function(g) g$name, character(1)))
+})
