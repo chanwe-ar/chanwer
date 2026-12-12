@@ -40,10 +40,20 @@ skip_without_social <- function() {
   skip_if_not(all(c("Satoshi", "Cormorant Garamond") %in% fams), "brand fonts not registered")
 }
 
-test_that("the formats table lists the six canvases", {
+# The framed formats; `graphic` and `graphic_wide` take only the transparent style.
+framed_formats <- function() {
+  fm <- chanwe_social_formats()
+  fm[!fm$format %in% c("graphic", "graphic_wide"), ]
+}
+
+test_that("the formats table lists the eight canvases", {
   f <- chanwe_social_formats()
   expect_s3_class(f, "data.frame")
-  expect_identical(f$format, c("portrait", "story", "square", "desktop", "print", "print_landscape"))
+  expect_identical(f$format, c("portrait", "story", "square", "desktop", "print", "print_landscape", "graphic",
+                               "graphic_wide"))
+  expect_identical(c(f$width[f$format == "graphic"], f$height[f$format == "graphic"]), c(1080, 720))
+  expect_identical(c(f$width[f$format == "graphic_wide"], f$height[f$format == "graphic_wide"]), c(1080, 540))
+  f <- framed_formats()
   expect_identical(f$width[f$format == "portrait"], 1080)
   expect_identical(f$height[f$format == "portrait"], 1350)
   expect_identical(f$height[f$format == "story"], 1920)
@@ -93,7 +103,7 @@ test_that("chanwe_social_save() refuses an extension the format does not write",
 
 test_that("every format, style and kind draws and saves at its size", {
   skip_without_social()
-  fm <- chanwe_social_formats()
+  fm <- framed_formats()
   for (i in seq_len(nrow(fm))) for (style in c("A", "C", "D", "obsidian", "orange"))
     for (kind in c("plot", "table")) {
     info <- paste(kind, fm$format[i], style)
@@ -239,7 +249,7 @@ test_that("two or three series: grouped bars, named on the bars or in a pill leg
 test_that("a bar chart draws in every format, with its note", {
   skip_without_social()
   g <- social_bar_data(1)
-  fm <- chanwe_social_formats()
+  fm <- framed_formats()
   for (i in seq_len(nrow(fm))) {
     x <- chanwe_social_plot(g, "t", "s", "f", kind = "bar", format = fm$format[i],
                             note = list(date = g$date[which.max(g$value)], text = "m\u00e1ximo"))
@@ -353,4 +363,91 @@ test_that("chanwe_social_save() writes PNGs at twice the size by default, the la
   for (bad in list(0, -1, 5, NA_real_, "2", c(1, 2)))
     expect_error(chanwe_social_save(x, path, scale = bad), "`scale` must be")
   unlink(path)
+})
+
+# -- the transparent style (Ale, 2026-12-12) -----------------------------------------------------------
+
+emae_fixture <- function() {
+  v <- c(100, 97.6, 97.7, 98.3, 97.0, 96.1, 97.4, 97.7, 100.6, 101.3, 101.0, 101.9, 102.9, 103.3, 103.5, 105.0,
+         102.0, 103.8, 103.8, 102.9, 103.7, 104.6, 104.9, 104.7, 104.4, 106.6, 106.7, 104.4, 107.1, 105.2, 104.5,
+         105.0, 102.4, 102.8, 103.9)
+  data.frame(date = seq(as.Date("2023-11-01"), by = "month", length.out = length(v)), series = "EMAE", value = v)
+}
+
+test_that("the transparent style takes a tone and needs no title, subtitle or source", {
+  d <- emae_fixture()
+  expect_error(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "blue"),
+               "unknown `tone` \"blue\"")
+  expect_error(chanwe_social_plot(d, "t", "s", "f", style = "C", format = "graphic"),
+               "`graphic` takes only style = \"transparent\"")
+  expect_error(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", format = "print"),
+               "transparent style draws a PNG")
+  # the framed styles still need them
+  expect_error(chanwe_social_plot(d, NULL, "s", "f"), "`title` must be")
+})
+
+test_that("a transparent chart draws no frame: no ground, tab, title, subtitle or source", {
+  skip_without_social()
+  d <- emae_fixture()
+  for (tone in c("dark", "light", "orange")) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "", style = "transparent", tone = tone, format = "graphic")
+    expect_s3_class(x, "chanwe_social")
+    expect_identical(x$style, "transparent")
+    expect_identical(x$tone, tone)
+    expect_identical(x$background, "transparent")
+    # the frame drew nothing: no ground, tab, eyebrow, title, subtitle, rule, pill, source or site
+    expect_length(x$frame, 0L)
+    expect_identical(x$layout$header, 0)
+    kids <- vapply(x$grob$children, function(g) g$name, character(1))
+    expect_false(any(grepl("chanwe_social_(band|gloss)", kids)), info = tone)
+    # the area under the focus line: one polygon with a vertical gradient
+    expect_true("chanwe_social_area" %in% kids, info = tone)
+    area <- x$grob$children[["chanwe_social_area"]]
+    expect_s3_class(area$gp$fill, "GridLinearGradient")
+  }
+  # the tones read the matching palettes
+  dk <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "dark", format = "graphic")
+  expect_identical(dk$colours$axis, chanwer:::.cws_col("obsidian")$axis)
+  or <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "orange", format = "graphic")
+  expect_identical(or$colours$focus, chanwer:::.cw_tk("pure-white"))
+  lt <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "light", format = "graphic")
+  expect_identical(lt$colours$focus, chanwe_tokens$plot$focus)
+})
+
+test_that("a transparent chart saves a PNG with a real alpha channel", {
+  skip_without_social()
+  d <- emae_fixture()
+  fm <- chanwe_social_formats()
+  for (format in c("graphic", "graphic_wide", "story", "portrait", "square")) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "", style = "transparent", tone = "dark", format = format)
+    path <- tempfile(fileext = ".png")
+    chanwe_social_save(x, path, scale = 1)
+    img <- png::readPNG(path)
+    expect_identical(dim(img)[2:1], as.integer(unlist(fm[fm$format == format, c("width", "height")])),
+                     info = format)
+    expect_identical(dim(img)[3], 4L, info = format)
+    # the corners are clear, the line is not
+    expect_identical(img[1, 1, 4], 0, info = format)
+    expect_identical(img[dim(img)[1], dim(img)[2], 4], 0, info = format)
+    expect_gt(max(img[, , 4]), 0.99)
+    unlink(path)
+  }
+})
+
+test_that("transparent bars and tables draw on a clear ground", {
+  skip_without_social()
+  g <- social_bar_data(1)
+  x <- chanwe_social_plot(g, NULL, NULL, NULL, kind = "bar", style = "transparent", tone = "light",
+                          format = "graphic")
+  kids <- vapply(x$grob$children, function(g) g$name, character(1))
+  expect_false("chanwe_social_area" %in% kids)
+  y <- chanwe_social_table(social_fixture("table"), NULL, NULL, NULL, style = "transparent", tone = "dark",
+                           format = "graphic")
+  for (z in list(x, y)) {
+    path <- tempfile(fileext = ".png")
+    chanwe_social_save(z, path, scale = 1)
+    img <- png::readPNG(path)
+    expect_identical(img[1, 1, 4], 0)
+    unlink(path)
+  }
 })

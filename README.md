@@ -322,16 +322,30 @@ x <- chanwe_social_plot(
 chanwe_social_save(x, "inflacion.png")       # 2160 x 2700 PNG (scale = 2)
 chanwe_social_save(chanwe_social_plot(d, "T\u00edtulo", "Subt\u00edtulo", "INDEC", format = "print"),
                    "inflacion.pdf")             # A4 vector PDF, fonts embedded
-chanwe_social_formats()                       # the six canvases
+chanwe_social_formats()                       # the eight canvases
+# the chart alone on a clear ground, for a chanwe-post piece on obsidian
+g <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "dark", format = "graphic")
+chanwe_social_save(g, "grafico.png", scale = 1)  # 1080 x 720 PNG with alpha
 ```
 
 - **Formats**: `portrait` (1080 × 1350, default), `story` (1080 × 1920, the
   top 170 px and the bottom 200 px kept clear), `square` (1080 × 1080),
-  `desktop` (1920 × 1080), `print` and `print_landscape` (A4, PDF).
+  `desktop` (1920 × 1080), `print` and `print_landscape` (A4, PDF), and for
+  the transparent style only `graphic` (1080 × 720) and `graphic_wide`
+  (1080 × 540), the chart box of a chanwe-post piece.
 - **Styles**: `"C"` (default: an ink header band, white title), `"A"` (light
   ground, the chart on a white card), `"D"` (bare, no eyebrow), and two
   full-bleed grounds: `"obsidian"` (ink with the dot field) and `"orange"`
   (orange, everything in ink, the other series white).
+- **Transparent** (Ale, 2026-12-12): `style = "transparent"` draws the chart
+  alone on a clear ground for a social piece that carries its own ground,
+  title and source: no card, band, tab, header or footer (`title`,
+  `subtitle` and `source` may be `NULL`); the lines, the gridlines, the axis
+  labels, the last-value pill, and a vertical gradient under the focus line
+  in its colour (35 % to nothing at the baseline). `tone` picks the colours
+  for the ground: `"dark"` (default: obsidian, dusk or a photograph),
+  `"light"` (the slate ground) or `"orange"` (everything white). The PNG has
+  a real alpha channel; any screen format, not the A4 pages.
 - **Axes**: y labels on their gridlines at the left edge, the unit only on the
   top one, 4 or 5 gridlines, a true minus; ticks under the baseline with years,
   quarters or months by the window.
