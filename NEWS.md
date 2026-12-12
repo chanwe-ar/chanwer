@@ -14,8 +14,9 @@
   `graphic_wide` (1080 × 540, 2:1), sized for chanwe-post's graphic box (about 980 px wide, 430–600 px tall) with
   the type a step above the phone formats. The transparent style also draws on `portrait`, `story`, `square` and
   `desktop`, the chart filling the canvas inside the margins and the story's reserved zones; not on the A4 pages.
-- The last-value pill tries farther spots above and below the dot, and beside it shifted up or down, when the line
-  crosses all three of the near ones (a jagged series near its end).
+- The last-value pill moves up or down the right edge, half a gap at a time, then beside the dot shifted up or down,
+  when the line crosses all three of the near spots (a jagged series near its end), until it clears the line;
+  `x$pill_clear` says how far it sits from the lines.
 
 # chanwer 3.7.0
 

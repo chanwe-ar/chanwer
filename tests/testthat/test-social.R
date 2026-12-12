@@ -451,3 +451,13 @@ test_that("transparent bars and tables draw on a clear ground", {
     unlink(path)
   }
 })
+
+test_that("the last-value pill clears a jagged line in every transparent format", {
+  skip_without_social()
+  d <- emae_fixture()
+  for (format in c("graphic", "graphic_wide", "story", "portrait", "square")) for (tone in c("dark", "orange")) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "\u00edndice", style = "transparent", tone = tone,
+                            format = format)
+    expect_gt(x$pill_clear, 0, label = paste(format, tone))
+  }
+})
