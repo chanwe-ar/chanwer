@@ -442,9 +442,9 @@ chanwe_social_formats <- function() {
   W <- f$w; H <- f$h; M <- f$m; k <- f$k
   col <- .cws_col(.cws_tones[[s$tone]])
   col$ground <- NA
-  # on orange the framed style's grid (white at 22 %) fades out once the chart has no frame: the transparent chart's
-  # gridlines are its structure (Ale, 2026-12-12), so white at 45 %
-  if (identical(s$tone, "orange")) col$grid <- .cw_alpha(.cw_tk("pure-white"), 0.45)
+  # the x axis at full contrast, its line, ticks and labels in one ink per tone (Ale, 2026-12-12), so it reads on a
+  # photograph too: white on dark and on orange, fg-muted on light
+  col$axis <- col$base <- switch(s$tone, light = .cw_tk("fg-muted"), .cw_tk("pure-white"))
   body_bot <- f$bottom + M * 0.5
   body_top <- H - f$top
   g <- list()
@@ -468,7 +468,8 @@ chanwe_social_formats <- function() {
     body_top <- body_top - f$axis * 1.4
   }
   usable <- H - f$safe_top - f$safe_bottom
-  list(grobs = g, col = col, area = TRUE, yaxis = TRUE, body = c(x = M, y = body_bot, w = W - 2 * M, h = body_top - body_bot),
+  list(grobs = g, col = col, area = TRUE, xonly = TRUE,
+       body = c(x = M, y = body_bot, w = W - 2 * M, h = body_top - body_bot),
        layout = list(header = 0, body = (body_top - body_bot) / usable, title_lines = 0L, title_size = 0,
                      subtitle_size = 0))
 }
@@ -618,12 +619,11 @@ format.chanwe_social <- function(x, ...) {
 
 # The panel (whole pixels) inside the body, and the y scale: `ylim` keeps a
 # band above the top gridline for its label.
-.cws_panel <- function(f, fr, br, left = 0) {
+.cws_panel <- function(f, fr, br) {
   k <- f$k
   b <- fr$body
   xa <- 10 * k + 10 * k + f$axis * 1.05             # tick, gap, label
-  # `left`: the room the y axis' labels take outside the panel (the transparent style)
-  x0 <- round(b[["x"]] + left); x1 <- round(b[["x"]] + b[["w"]])
+  x0 <- round(b[["x"]]); x1 <- round(b[["x"]] + b[["w"]])
   y0 <- round(b[["y"]] + xa); y1 <- round(b[["y"]] + b[["h"]] - f$axis * 0.2)
   lab_h <- f$axis * 1.25 + 8 * k
   ph <- y1 - y0
@@ -633,55 +633,29 @@ format.chanwe_social <- function(x, ...) {
 
 # Gridlines and the baseline (under the data), the y labels on their
 # knockouts, the ticks and the x labels (over it), as grobs in canvas units.
-.cws_axis_grobs <- function(f, col, pn, br, ylab, base, xat, xlab, X, pts = NULL, yaxis = FALSE, unit = "") {
+.cws_axis_grobs <- function(f, col, pn, br, ylab, base, xat, xlab, X, pts = NULL, xonly = FALSE) {
   k <- f$k
   Ypx <- function(v) pn$y + (v - pn$ylim[1]) / diff(pn$ylim) * pn$h
   snap <- function(y, w) if (f$type == "png") round(y) + (if (round(w) %% 2 == 1) 0.5 else 0) else y
   gw <- if (f$type == "png") max(1, round(2 * k)) else 2 * k
-  # the transparent style's gridlines: about 1.5 px at 1080 wide (Ale, 2026-12-12: «plots should have the y axis
-  # and horizontal lines»)
-  if (yaxis) gw <- 1.5 * k
   bw <- if (f$type == "png") max(2, round(3 * k)) else 3 * k
   lwd <- function(px) px / 0.75
   under <- list(); over <- list()
-  for (v in setdiff(br, base)) {
+  # the transparent style keeps the x axis alone: no gridlines, no y labels (Ale, 2026-12-12: «it is removing the
+  # y axis and horizontal lines only»)
+  for (v in setdiff(br, base)[!xonly]) {
     y <- snap(Ypx(v), gw)
     under[[length(under) + 1L]] <- grid::segmentsGrob(pn$x, y, pn$x + pn$w, y, default.units = "native",
                                                       name = paste0("chanwe_social_grid", length(under) + 1L),
                                                       gp = grid::gpar(col = col$grid, lwd = lwd(gw), lineend = "butt"))
   }
   yb <- snap(Ypx(base), bw)
-  base_grob <- grid::segmentsGrob(pn$x, yb, pn$x + pn$w, yb, default.units = "native",
+  base_grob <- grid::segmentsGrob(pn$x, yb, pn$x + pn$w, yb, default.units = "native", name = "chanwe_social_xaxis",
                                   gp = grid::gpar(col = col$base, lwd = lwd(bw), lineend = "butt"))
   boxes <- list()
   pad <- 4 * k
-  if (yaxis) {
-    # a y axis: a hairline at the panel's left edge from the baseline to the top gridline, each value right-aligned
-    # outside it and level with its gridline, the unit alone above the axis
-    ax <- if (f$type == "png") round(pn$x) + 0.5 else pn$x
-    top <- Ypx(max(br))
-    under[[length(under) + 1L]] <- grid::segmentsGrob(ax, yb, ax, top, default.units = "native",
-                                                      name = "chanwe_social_yaxis",
-                                                      gp = grid::gpar(col = col$base, lwd = lwd(gw), lineend = "butt"))
-    gap <- 12 * k
-    for (i in seq_along(br)) {
-      y <- Ypx(br[[i]])
-      over[[length(over) + 1L]] <- grid::textGrob(ylab[[i]], ax - gap, y, just = c(1, 0.5), default.units = "native",
-                                                  name = paste0("chanwe_social_ylabel", i),
-                                                  gp = grid::gpar(fontfamily = "Satoshi", fontsize = f$axis,
-                                                                  col = col$axis))
-      w <- .cws_tw(ylab[[i]], "Satoshi", f$axis)
-      boxes[[length(boxes) + 1L]] <- c(-gap - w, -gap, y - pn$y - f$axis / 2, y - pn$y + f$axis / 2)
-    }
-    if (nzchar(unit)) {
-      over[[length(over) + 1L]] <- grid::textGrob(unit, ax - gap, top + f$axis * 0.75 + 6 * k, just = c(1, 0),
-                                                  default.units = "native", name = "chanwe_social_yunit",
-                                                  gp = grid::gpar(fontfamily = "Satoshi", fontsize = f$axis * 0.8,
-                                                                  col = col$axis))
-    }
-  }
   # y labels: on top of the gridline, at the left edge, on a knockout
-  for (i in seq_along(br)[!yaxis]) {
+  for (i in seq_along(br)[!xonly]) {
     y <- Ypx(br[[i]]) + (if (br[[i]] == base) bw else gw) / 2 + 5 * k
     w <- .cws_tw(ylab[[i]], "Satoshi", f$axis)
     h <- f$axis * 1.0
@@ -702,12 +676,13 @@ format.chanwe_social <- function(x, ...) {
     x <- pn$x + X(xat[[i]])
     if (f$type == "png") x <- round(x)
     over[[length(over) + 1L]] <- grid::segmentsGrob(x, ty, x, ty - tick, default.units = "native",
+                                                    name = paste0("chanwe_social_xtick", i),
                                                     gp = grid::gpar(col = col$base, lwd = lwd(max(1, round(2 * k))),
                                                                     lineend = "butt"))
     w <- .cws_tw(xlab[[i]], "Satoshi", f$axis)
     xc <- min(max(x, pn$x + w / 2), pn$x + pn$w - w / 2)
     over[[length(over) + 1L]] <- grid::textGrob(xlab[[i]], xc, ty - tick - 8 * k, just = c(0.5, 1),
-                                                default.units = "native",
+                                                default.units = "native", name = paste0("chanwe_social_xlabel", i),
                                                 gp = grid::gpar(fontfamily = "Satoshi", fontsize = f$axis, col = col$axis))
   }
   list(under = c(under, list(base_grob)), over = over, boxes = boxes)
@@ -760,14 +735,8 @@ format.chanwe_social <- function(x, ...) {
   ylab <- .cws_minus(chanwe_format_number(br, digits = dg))
   ylab[length(ylab)] <- .cws_minus(chanwe_format_number(max(br), digits = dg, suffix = .cws_suffix(unit)))
   ylab <- .cws_txt(ylab, f)
-  yaxis <- isTRUE(fr$yaxis)
-  left <- 0
-  if (yaxis) {
-    # the transparent style's y axis: bare numbers outside the panel, the unit apart above them
-    ylab <- .cws_txt(.cws_minus(chanwe_format_number(br, digits = dg)), f)
-    left <- max(vapply(ylab, function(s) .cws_tw(s, "Satoshi", f$axis), numeric(1))) + 12 * k
-  }
-  pn <- .cws_panel(f, fr, br, left = left)
+  xonly <- isTRUE(fr$xonly)
+  pn <- .cws_panel(f, fr, br)
   pw <- pn$w; ph <- pn$h; ylim <- pn$ylim
   # x: from the first date to the last, the last dot's halo inside the right edge
   r_dot <- f$label * 0.32; r_halo <- r_dot * 2
@@ -782,8 +751,7 @@ format.chanwe_social <- function(x, ...) {
   xt <- .cws_xticks(xr[1], xr[2], f$xbreaks)
   lines <- lapply(split(d, d$series), function(s) .cws_dense(X(s$date), Y(s$value)))
   pts <- list(x = unlist(lapply(lines, `[[`, "x")), y = unlist(lapply(lines, `[[`, "y")))
-  ax <- .cws_axis_grobs(f, col, pn, br, ylab, base, xt$at, .cws_txt(xt$labels, f), X, pts, yaxis = yaxis,
-                        unit = .cws_txt(unit, f))
+  ax <- .cws_axis_grobs(f, col, pn, br, ylab, base, xt$at, .cws_txt(xt$labels, f), X, pts, xonly = xonly)
   if (isTRUE(fr$area)) {
     area <- .cws_area_grob(pn, col$focus, X(fd$date), Y(fd$value), Y(base))
     if (!is.null(area)) ax$under <- c(ax$under, list(area))
@@ -969,17 +937,12 @@ format.chanwe_social <- function(x, ...) {
   ylab <- .cws_minus(chanwe_format_number(br, digits = dg))
   ylab[length(ylab)] <- .cws_minus(chanwe_format_number(max(br), digits = dg, suffix = .cws_suffix(unit)))
   ylab <- .cws_txt(ylab, f)
-  yaxis <- isTRUE(fr$yaxis)
-  left <- 0
-  if (yaxis) {
-    ylab <- .cws_txt(.cws_minus(chanwe_format_number(br, digits = dg)), f)
-    left <- max(vapply(ylab, function(s) .cws_tw(s, "Satoshi", f$axis), numeric(1))) + 12 * k
-  }
-  pn <- .cws_panel(f, fr, br, left = left)
+  xonly <- isTRUE(fr$xonly)
+  pn <- .cws_panel(f, fr, br)
   pw <- pn$w; ph <- pn$h; ylim <- pn$ylim
   xlim <- range(as.numeric(dates)) + c(-0.5, 0.5) * step
-  # the first bar starts right of the y labels (the top one sits above every bar); with the y axis, a small gap
-  lw <- if (yaxis) 10 * k else
+  # the first bar starts right of the y labels (the top one sits above every bar); with the x axis alone, a small gap
+  lw <- if (xonly) 10 * k else
     max(vapply(utils::head(ylab, -1L), function(s) .cws_tw(s, "Satoshi", f$axis), numeric(1))) + 14 * k
   xlim[1] <- xlim[1] - diff(xlim) * lw / (pw - lw)
   X <- function(x) (as.numeric(x) - xlim[1]) / diff(xlim) * pw
@@ -987,8 +950,7 @@ format.chanwe_social <- function(x, ...) {
   Xi <- function(px) as.Date(xlim[1] + px / pw * diff(xlim), origin = "1970-01-01")
   Yi <- function(py) ylim[1] + py / ph * diff(ylim)
   xt <- .cws_xticks(min(dates), max(dates), f$xbreaks, at = dates)
-  ax <- .cws_axis_grobs(f, col, pn, br, ylab, 0, xt$at, .cws_txt(xt$labels, f), X, yaxis = yaxis,
-                        unit = .cws_txt(unit, f))
+  ax <- .cws_axis_grobs(f, col, pn, br, ylab, 0, xt$at, .cws_txt(xt$labels, f), X, xonly = xonly)
   bars <- lapply(seq_len(nrow(d)), function(i) {
     c(X(d$x[i] - bw / 2), X(d$x[i] + bw / 2), sort(c(Y(0), Y(d$value[i]))))
   })

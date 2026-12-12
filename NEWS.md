@@ -3,18 +3,17 @@
 - **A transparent chart for social pieces** (Ale, 2026-12-12): `chanwe_social_plot(style = "transparent")` (and
   `chanwe_social_table()`) draws the chart alone on a clear ground, for a piece that carries its own ground, title
   and source (chanwe-post's `graphic`, Instagram, LinkedIn): no card, outline, band, tab, eyebrow, title, subtitle or
-  source (`title`, `subtitle` and `source` may be `NULL`); only the lines, the gridlines, the axis labels and the
+  source (`title`, `subtitle` and `source` may be `NULL`); only the lines, the x axis and the
   last-value pill, with a vertical gradient under the focus line in its colour, from 35 % at the top of the area to
   nothing at the baseline (bars take none). A new `tone` picks the colours for the ground: `"dark"` (default; on
   obsidian, the dusk or a photograph: the orange focus, the dark theme's light slates and text), `"light"` (on the
   slate ground: the orange focus, slate text) or `"orange"` (on the brand orange: everything white). There is no
-  knockout under the y labels and no ground halo under the focus line, since the ground is unknown.
+  ground halo under the focus line, since the ground is unknown.
   `chanwe_social_save()` writes the PNG with a real alpha channel.
-- **The transparent chart has a y axis** (Ale, 2026-12-12: «plots should have the y axis and horizontal lines»): a
-  hairline at the panel's left edge from the baseline to the top gridline, each value right-aligned outside it and
-  level with its gridline, the unit alone in a small label above the axis (the values are bare numbers); a gridline
-  at every break across the panel, about 1.5 px at 1080 wide, in the tone's grid colour (white at 45 % on orange).
-  Bars take the same axis. The framed styles keep their labels on the gridlines.
+- **The transparent chart keeps the x axis alone** (Ale, 2026-12-12: «it is removing the y axis and horizontal lines
+  only»): no gridlines, no y axis and no y labels (the last-value pill carries the value and its unit). The x axis
+  (baseline, ticks and date labels) is at full contrast in one ink per tone, so it reads on a photograph too: white
+  on dark and on orange, `fg-muted` on light. Bars take the same. The framed styles are unchanged.
 - Two formats for the chart alone, which take only the transparent style: `graphic` (1080 × 720, 3:2) and
   `graphic_wide` (1080 × 540, 2:1), sized for chanwe-post's graphic box (about 980 px wide, 430–600 px tall) with
   the type a step above the phone formats. The transparent style also draws on `portrait`, `story`, `square` and
