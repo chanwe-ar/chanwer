@@ -4,7 +4,7 @@
 \alias{chanwe_social_save}
 \title{Save a Social or Print Template}
 \usage{
-chanwe_social_save(x, path, scale = 2)
+chanwe_social_save(x, path, scale = NULL)
 }
 \arguments{
 \item{x}{A \code{chanwe_social} object.}
@@ -13,7 +13,8 @@ chanwe_social_save(x, path, scale = 2)
 
 \item{scale}{For a PNG, the pixels per unit: the default 2 writes a portrait at 2160 x 2700 px with every size
 doubled and the layout unchanged, so it stays sharp on 3x phone screens and after Instagram's or LinkedIn's
-recompression; \code{1} writes the format's own size. Ignored for a PDF (vector).}
+recompression; \code{1} writes the format's own size. The transparent style defaults to 3 (\code{graphic} at
+3240 x 2160 px), since a social piece scales it down. Ignored for a PDF (vector).}
 }
 \value{
 \code{path}, invisibly.

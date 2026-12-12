@@ -14,6 +14,21 @@
   only»): no gridlines, no y axis and no y labels (the last-value pill carries the value and its unit). The x axis
   (baseline, ticks and date labels) is at full contrast in one ink per tone, so it reads on a photograph too: white
   on dark and on orange, `fg-muted` on light. Bars take the same. The framed styles are unchanged.
+- **The transparent chart sits close to its number** (Ale, 2026-12-12: «the plots should be closer to the main big
+  number»): with no top label to keep room for, the data's top sits just under the image's top, with only the room
+  the last-value pill (bars) or the last dot (lines) needs, in every format. On orange, a single series' bars are
+  white at 55 % so its last bar, white, stands out.
+- **The transparent chart is sharp and lifted** (Ale, 2026-12-12: «the plot in the heart of the post has to be super
+  sharp, with a subtle shadow effect»): `chanwe_social_save()` writes it at 3 pixels per unit by default (`graphic`
+  at 3240 × 2160, every size scaled, the layout the same; the other styles keep 2), so it stays crisp when a piece
+  scales it down. Its series sit on a soft shadow a few pixels down (eight widening layers at about 3 % each; black
+  on dark, ink on light and orange), and the area under the focus line is a dithered fade, which shows no bands.
+- **Steps, signed bars, end labels and a pill text** for `chanwe_social_plot()` (Ale, 2026-12-12, the chart
+  gallery): `kind = "step"` holds each value until the next date (a policy rate); `signed = TRUE` colours one
+  series of bars by sign over the zero line, `kpi-green` up and `kpi-red` down (the dark theme's `signal-ok` and
+  `signal-fail` on dark, white and ink on orange); `end_labels = TRUE` writes each line's name and last value at its
+  end («Brent 95», «WTI 89») in its colour, in place of the pill; `pill` writes the pill's text as given
+  («$1,6 billones», «4,14%»).
 - Two formats for the chart alone, which take only the transparent style: `graphic` (1080 × 720, 3:2) and
   `graphic_wide` (1080 × 540, 2:1), sized for chanwe-post's graphic box (about 980 px wide, 430–600 px tall) with
   the type a step above the phone formats. The transparent style also draws on `portrait`, `story`, `square` and

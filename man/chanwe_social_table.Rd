@@ -45,9 +45,10 @@ white card), \code{"D"} (bare, title across the width, no eyebrow), or one of tw
 the other series, a white value pill) and \code{"orange"} («naranja a sangre»: the brand orange from edge to edge,
 every text, the focus and the pills white, the other series in ink, a very light white gloss from the top right).
 \code{"transparent"} draws the chart alone on a clear ground, for a social piece that carries its own ground, title
-and source (Ale, 2026-12-12): no card, band, tab, header or footer; only the lines, the gridlines, the axis
-labels and the last-value pill, with a vertical gradient under the focus line in its colour (35 \% at the top
-to nothing at the baseline; bars take none). Its colours follow \code{tone}. The PNG has a real alpha channel.}
+and source (Ale, 2026-12-12): no card, band, tab, header or footer, no y axis and no gridlines; only the
+lines, the x axis and the last-value pill, with a vertical gradient under the focus line in its colour (35 \%
+at the top to nothing at the baseline; bars take none). The data's top sits just under the image's top, with
+only the room the pill or the last dot needs. Its colours follow \code{tone}. The PNG has a real alpha channel.}
 
 \item{site}{Text on the right of the footer, in mono (Radar passes \code{"radar.chanwe.ar"}); \code{NULL} for none.}
 

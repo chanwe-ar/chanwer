@@ -209,7 +209,7 @@ test_that("bars refuse more than three series, too many dates and an unknown kin
                "too many dates for bars \\(60; the portrait format takes 24\\)")
   ipc <- p[p$series == "IPC", ]
   expect_error(chanwe_social_plot(ipc, "t", "s", "f", kind = "bar", format = "desktop"), "takes 36")
-  expect_error(chanwe_social_plot(ipc, "t", "s", "f", kind = "area"), "`kind` must be \"line\" or \"bar\"")
+  expect_error(chanwe_social_plot(ipc, "t", "s", "f", kind = "area"), "`kind` must be \"line\", \"bar\" or \"step\"")
 })
 
 test_that("one series: slate bars, the last date orange, its value in the pill", {
@@ -400,10 +400,15 @@ test_that("a transparent chart draws no frame: no ground, tab, title, subtitle o
     expect_identical(x$layout$header, 0)
     kids <- vapply(x$grob$children, function(g) g$name, character(1))
     expect_false(any(grepl("chanwe_social_(band|gloss)", kids)), info = tone)
-    # the area under the focus line: one polygon with a vertical gradient
+    # the area under the focus line: one raster, fading from the top, clear above the line
     expect_true("chanwe_social_area" %in% kids, info = tone)
     area <- x$grob$children[["chanwe_social_area"]]
-    expect_s3_class(area$gp$fill, "GridLinearGradient")
+    expect_s3_class(area, "rastergrob")
+    rm <- as.matrix(area$raster)
+    al <- matrix(grDevices::col2rgb(rm, alpha = TRUE)[4, ], nrow = nrow(rm))
+    expect_gt(max(al), 70, label = tone)
+    expect_lt(max(al[nrow(al), ]), 3, label = tone)
+    expect_true(any(al[1, ] == 0), label = tone)
   }
   # the tones read the matching palettes
   dk <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "dark", format = "graphic")
@@ -499,4 +504,123 @@ test_that("a transparent chart's x axis is at full contrast, one ink per tone", 
       expect_equal(unname(rgba[1:3, 1]), unname(grDevices::col2rgb(ink[[tone]])[, 1]), info = info)
     }
   }
+})
+
+# -- the transparent gallery: top trim, pill text, signed bars, steps, end labels (Ale, 2026-12-12) ------------
+
+ylim_of <- function(x) x$plot$coordinates$limits$y
+layer_labels <- function(x) {
+  unlist(lapply(x$plot$layers, function(l) c(as.character(l$aes_params$label), as.character(l$data$label))))
+}
+
+test_that("a transparent chart starts its data near the top of the image", {
+  skip_without_social()
+  d <- emae_fixture()
+  for (format in c("graphic", "graphic_wide", "portrait", "story", "square")) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "índice", style = "transparent", format = format)
+    yl <- ylim_of(x)
+    ph <- x$plot$coordinates$limits
+    # the top of the data within the pill's or the dot's room of the panel's top: under 8 % of the scale
+    expect_gt((max(d$value) - yl[1]) / diff(yl), 0.92, label = format)
+    b <- chanwe_social_plot(transform(d[d$date >= as.Date("2025-01-01"), ], value = value - 100), NULL, NULL,
+                            NULL, unit = "", kind = "bar", style = "transparent", format = format)
+    yb <- ylim_of(b)
+    expect_gt((max(b$plot$data$value) - yb[1]) / diff(yb), 0.8, label = format)
+  }
+  # the framed styles keep the band for their top label
+  y <- chanwe_social_plot(d, "t", "s", "f", unit = "", style = "C")
+  expect_lt((max(d$value) - ylim_of(y)[1]) / diff(ylim_of(y)), 0.92)
+})
+
+test_that("`pill` writes the last-value pill as given", {
+  skip_without_social()
+  d <- emae_fixture()
+  x <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", pill = "103,9 puntos")
+  expect_true("103,9 puntos" %in% layer_labels(x))
+  b <- chanwe_social_plot(d[d$date >= as.Date("2025-01-01"), ], NULL, NULL, NULL, kind = "bar",
+                          style = "transparent", pill = "$1,6 billones")
+  expect_true("$1,6 billones" %in% layer_labels(b))
+  expect_error(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", pill = 3), "pill")
+})
+
+test_that("signed bars take the colour of their sign in every tone", {
+  skip_without_social()
+  d <- data.frame(date = seq(as.Date("2025-01-01"), by = "month", length.out = 6), series = "Resultado",
+                  value = c(300, -1500, 600, -100, 400, 1600))
+  pos <- c(dark = chanwer:::.cw_tkd("signal-ok"), light = chanwer:::.cw_tk("kpi-green"),
+           orange = chanwer:::.cw_tk("pure-white"))
+  neg <- c(dark = chanwer:::.cw_tkd("signal-fail"), light = chanwer:::.cw_tk("kpi-red"),
+           orange = chanwer:::.cw_tk("ink"))
+  for (tone in names(pos)) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "", kind = "bar", signed = TRUE, style = "transparent",
+                            tone = tone, format = "graphic")
+    pd <- x$plot$data
+    expect_identical(pd$fill[order(pd$date)], unname(ifelse(d$value >= 0, pos[[tone]], neg[[tone]])), info = tone)
+    # the zero line: the baseline sits inside the panel, not at its bottom
+    expect_lt(ylim_of(x)[1], 0)
+  }
+  expect_error(chanwe_social_plot(d, NULL, NULL, NULL, kind = "line", signed = TRUE, style = "transparent"),
+               "signed")
+  two <- rbind(d, transform(d, series = "Otro"))
+  expect_error(chanwe_social_plot(two, NULL, NULL, NULL, kind = "bar", signed = TRUE, style = "transparent"),
+               "one series")
+})
+
+test_that("a step series holds each value until the next date", {
+  d <- data.frame(date = as.Date(c("2024-01-01", "2024-09-19", "2024-11-08")), series = "Fed", value = c(5.33, 4.83,
+                                                                                                           4.58))
+  s <- chanwer:::.cws_steps(d)
+  expect_identical(s$date, as.Date(c("2024-01-01", "2024-09-19", "2024-09-19", "2024-11-08", "2024-11-08")))
+  expect_identical(s$value, c(5.33, 5.33, 4.83, 4.83, 4.58))
+  skip_without_social()
+  x <- chanwe_social_plot(d, NULL, NULL, NULL, kind = "step", pill = "4,58%", style = "transparent",
+                          format = "graphic")
+  expect_identical(x$chart, "step")
+  expect_true("4,58%" %in% layer_labels(x))
+})
+
+test_that("end labels name each line with its last value, in place of the pill", {
+  skip_without_social()
+  dt <- seq(as.Date("2025-01-01"), by = "month", length.out = 12)
+  d <- rbind(data.frame(date = dt, series = "Brent", value = seq(79, 95.3, length.out = 12)),
+             data.frame(date = dt, series = "WTI", value = seq(75, 89.38, length.out = 12)))
+  for (tone in c("dark", "light", "orange")) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, unit = "", focus = "Brent", end_labels = TRUE,
+                            style = "transparent", tone = tone, format = "graphic")
+    labs <- layer_labels(x)
+    expect_true(all(c("Brent 95", "WTI 89") %in% labs), info = tone)
+    expect_false(any(c("Brent", "WTI") %in% labs), info = tone)
+    expect_true(is.na(x$pill_clear) || is.null(x$pill_clear), info = tone)
+  }
+  expect_error(chanwe_social_plot(d, NULL, NULL, NULL, kind = "bar", end_labels = TRUE, style = "transparent"),
+               "end_labels")
+})
+
+test_that("a transparent chart lifts its series on a soft shadow and saves at three pixels per unit", {
+  skip_without_social()
+  d <- emae_fixture()
+  for (tone in c("dark", "light", "orange")) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = tone, format = "graphic")
+    kids <- x$grob$children
+    sh <- kids[grepl("^chanwe_social_shadow", vapply(kids, function(g) g$name, character(1)))]
+    expect_gt(length(sh), 0L)
+    # low alpha, in the tone's dark ink, a few px under the line
+    for (g in sh) {
+      a <- grDevices::col2rgb(if (is.na(g$gp$col[1])) g$gp$fill else g$gp$col, alpha = TRUE)[4, 1]
+      expect_lt(a, 0.05 * 255, label = tone)
+    }
+    b <- chanwe_social_plot(d[d$date >= as.Date("2025-01-01"), ], NULL, NULL, NULL, kind = "bar",
+                            style = "transparent", tone = tone, format = "graphic")
+    expect_true(any(grepl("^chanwe_social_shadow", vapply(b$grob$children, function(g) g$name, character(1)))))
+  }
+  framed <- chanwe_social_plot(d, "t", "s", "f", unit = "", style = "C")
+  expect_false(any(grepl("^chanwe_social_shadow", vapply(framed$grob$children, function(g) g$name, character(1)))))
+  skip_if_not_installed("png")
+  path <- tempfile(fileext = ".png")
+  chanwe_social_save(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", format = "graphic"), path)
+  expect_identical(dim(png::readPNG(path))[1:2], c(2160L, 3240L))
+  chanwe_social_save(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", format = "graphic"), path,
+                     scale = 1)
+  expect_identical(dim(png::readPNG(path))[1:2], c(720L, 1080L))
+  unlink(path)
 })
