@@ -354,7 +354,11 @@ chanwe_social_save(g, "grafico.png", scale = 1)  # 1080 x 720 PNG with alpha
   layout; `scale = 1` writes the format's own size.
 - **Lines or bars**: `kind = "line"` (default) or `"bar"`: one series as slate
   bars with the last date orange, or two or three grouped by date (the focus
-  orange); bars take at most 24 dates (36 on desktop and print).
+  orange); bars take at most 24 dates (36 on desktop and print). `"step"`
+  draws a rate that holds until it changes (a policy rate). `signed = TRUE`
+  colours one series of bars by sign over the zero line; `end_labels = TRUE`
+  names each line with its last value at its end («Brent 95»), in place of
+  the pill; `pill = "$1,6 billones"` writes the pill as given.
 - **Grammar**: one orange focus series, the rest slate; each series named on
   its line (no legend); the last value in an ink pill with a halo dot; at most
   one italic note with a leader; Spanish numbers. Tables show the latest
