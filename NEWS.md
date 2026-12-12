@@ -1,5 +1,17 @@
 # chanwer 3.8.0
 
+- **The transparent chart, fine-tuned** (a review of 2026-12-12; nothing that drew correctly changes its look). An
+  all-negative line near zero keeps its x axis (the top trim pushed the zero line out of the image). An end label
+  wider than 60 % of the chart, or a `pill` text wider than the chart, stops with a message that says what to shorten
+  (the first crashed inside `findInterval()`, the second was cut at the image's edge). A single point is labelled
+  with its own month and its tick sits under the dot, and the build no longer prints ggplot2's «only one
+  observation». The line shadows lie under the x axis, as the bars' do, so the axis stays white where a line rests
+  on it. The area's dither is one raster row per device pixel at the default scale of 3 (it was 1.5 pixels a row,
+  so rows came out one or two pixels tall); the file grows about 20 %: a line chart is 0.5 to 1.1 MB, since the
+  dither does not compress (bars, which take no area, under 0.1 MB). `tone` is checked only for
+  `style = "transparent"`, as documented; `pill = TRUE` is the default pill and a blank string hides it. The
+  shadow's and the area's numbers are named in `.cws_fx`, and the pill legend and the pill are one helper each (28
+  renders byte-identical before and after).
 - **A transparent chart for social pieces** (Ale, 2026-12-12): `chanwe_social_plot(style = "transparent")` (and
   `chanwe_social_table()`) draws the chart alone on a clear ground, for a piece that carries its own ground, title
   and source (chanwe-post's `graphic`, Instagram, LinkedIn): no card, outline, band, tab, eyebrow, title, subtitle or
