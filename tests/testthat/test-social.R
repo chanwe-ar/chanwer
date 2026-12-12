@@ -596,25 +596,19 @@ test_that("end labels name each line with its last value, in place of the pill",
                "end_labels")
 })
 
-test_that("a transparent chart lifts its series on a soft shadow and saves at three pixels per unit", {
+test_that("a transparent chart draws no shadow and saves at three pixels per unit", {
   skip_without_social()
   d <- emae_fixture()
+  # Ale, 2026-12-12: «el grafico quedo medio raro, saca la sombra»
+  names_of <- function(x) vapply(x$grob$children, function(g) g$name, character(1))
   for (tone in c("dark", "light", "orange")) {
-    x <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = tone, format = "graphic")
-    kids <- x$grob$children
-    sh <- kids[grepl("^chanwe_social_shadow", vapply(kids, function(g) g$name, character(1)))]
-    expect_gt(length(sh), 0L)
-    # low alpha, in the tone's dark ink, a few px under the line
-    for (g in sh) {
-      a <- grDevices::col2rgb(if (is.na(g$gp$col[1])) g$gp$fill else g$gp$col, alpha = TRUE)[4, 1]
-      expect_lt(a, 0.05 * 255, label = tone)
+    for (kind in c("line", "step", "bar")) {
+      x <- chanwe_social_plot(d[d$date >= as.Date("2025-01-01"), ], NULL, NULL, NULL, kind = kind,
+                              style = "transparent", tone = tone, format = "graphic")
+      expect_false(any(grepl("shadow", names_of(x))), label = paste(tone, kind))
     }
-    b <- chanwe_social_plot(d[d$date >= as.Date("2025-01-01"), ], NULL, NULL, NULL, kind = "bar",
-                            style = "transparent", tone = tone, format = "graphic")
-    expect_true(any(grepl("^chanwe_social_shadow", vapply(b$grob$children, function(g) g$name, character(1)))))
   }
-  framed <- chanwe_social_plot(d, "t", "s", "f", unit = "", style = "C")
-  expect_false(any(grepl("^chanwe_social_shadow", vapply(framed$grob$children, function(g) g$name, character(1)))))
+  x <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", format = "graphic")
   skip_if_not_installed("png")
   path <- tempfile(fileext = ".png")
   chanwe_social_save(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", format = "graphic"), path)
@@ -757,14 +751,13 @@ test_that("the transparent chart saves at 3 pixels per unit by default", {
   expect_equal(nrow(area$raster) / as.numeric(area$height), 3, tolerance = 0.01)
 })
 
-test_that("line shadows lie under the x axis, as the bars' do", {
+test_that("the area lies under the x axis, so the axis stays crisp where a line rests on it", {
   skip_without_social()
-  for (kind in c("line", "step", "bar")) {
+  for (kind in c("line", "step")) {
     x <- chanwe_social_plot(tune_line(12), NULL, NULL, NULL, kind = kind, style = "transparent",
                             format = "graphic")
     n <- kid_names(x)
-    expect_true(any(grepl("^chanwe_social_shadow", n)), label = kind)
-    expect_lt(max(grep("^chanwe_social_shadow", n)), which(n == "chanwe_social_xaxis"), label = kind)
+    expect_lt(which(n == "chanwe_social_area"), which(n == "chanwe_social_xaxis"), label = kind)
   }
 })
 
