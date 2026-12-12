@@ -682,3 +682,112 @@ test_that("on dark the second series is white at 85 %, and close end labels keep
   px <- abs(diff(ys)) / diff(yl) * (f$h - f$top)
   expect_gt(px, f$label * 1.0)
 })
+
+# -- the transparent chart's edges (review of 2026-12-12) ------------------------------------------------------
+
+kid_names <- function(x) vapply(x$grob$children, function(g) g$name, character(1))
+tune_line <- function(n = 24) {
+  data.frame(date = seq(as.Date("2024-01-01"), by = "month", length.out = n), series = "IPC",
+             value = 20 + sin(seq_len(n) / 3) * 4 + seq_len(n) / 6)
+}
+
+test_that("an all-negative line near zero keeps its x axis inside the image", {
+  skip_without_social()
+  d <- transform(tune_line(), value = -seq(5, 1, length.out = 24))
+  for (format in c("graphic", "graphic_wide", "story")) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", format = format)
+    axis <- x$grob$children[[which(kid_names(x) == "chanwe_social_xaxis")]]
+    y <- as.numeric(axis$y0)
+    expect_gt(y, 0, label = format)
+    expect_lt(y, x$height - chanwer:::.cws_formats[[format]]$safe_top, label = format)
+    # zero is the top of the scale: the line hangs under it
+    expect_gt(ylim_of(x)[2], 0)
+  }
+})
+
+test_that("an end label or a pill wider than the chart is refused in words", {
+  skip_without_social()
+  d <- tune_line()
+  long <- transform(d, series = strrep("Nombre muy largo ", 4))
+  expect_error(chanwe_social_plot(long, NULL, NULL, NULL, end_labels = TRUE, style = "transparent",
+                                  format = "graphic"), "end labels do not fit")
+  wide <- strrep("$1,6 billones ", 6)
+  expect_error(chanwe_social_plot(d, NULL, NULL, NULL, pill = wide, style = "transparent", format = "graphic"),
+               "pill does not fit")
+  expect_error(chanwe_social_plot(d[1:12, ], NULL, NULL, NULL, pill = wide, kind = "bar", style = "transparent",
+                                  format = "graphic"), "pill does not fit")
+  # a hidden pill is never measured
+  expect_no_error(chanwe_social_plot(d[1:12, ], NULL, NULL, NULL, pill = FALSE, kind = "bar",
+                                     style = "transparent", format = "graphic"))
+})
+
+test_that("one point is labelled with its own month, and the build says nothing", {
+  skip_without_social()
+  d <- data.frame(date = as.Date("2026-06-20"), series = "A", value = 3)
+  for (kind in c("line", "step")) {
+    expect_no_message(x <- chanwe_social_plot(d, NULL, NULL, NULL, kind = kind, style = "transparent",
+                                              format = "graphic"))
+    expect_identical(x$axes$x, "jun-26", label = kind)
+    # its tick sits under the dot, inside the image
+    tick <- x$grob$children[[which(kid_names(x) == "chanwe_social_xtick1")]]
+    expect_lt(as.numeric(tick$x0), x$width)
+  }
+})
+
+test_that("a gap of NA is bridged, and the area still follows the line", {
+  skip_without_social()
+  d <- tune_line(); d$value[10:12] <- NA
+  x <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", format = "graphic")
+  expect_true("chanwe_social_area" %in% kid_names(x))
+  focus <- x$plot$layers[[1]]$data
+  expect_identical(nrow(focus), 21L)
+  expect_false(anyNA(focus$value))
+})
+
+test_that("the transparent chart saves at 3 pixels per unit by default", {
+  skip_without_social()
+  x <- chanwe_social_plot(tune_line(), NULL, NULL, NULL, style = "transparent", format = "graphic")
+  path <- tempfile(fileext = ".png"); on.exit(unlink(path))
+  chanwe_social_save(x, path)
+  img <- png::readPNG(path)
+  expect_identical(dim(img), c(2160L, 3240L, 4L))
+  expect_identical(img[1, 1, 4], 0)
+  # the area's raster: one cell per device pixel down the fade at that scale
+  area <- x$grob$children[[which(kid_names(x) == "chanwe_social_area")]]
+  expect_equal(nrow(area$raster) / as.numeric(area$height), 3, tolerance = 0.01)
+})
+
+test_that("line shadows lie under the x axis, as the bars' do", {
+  skip_without_social()
+  for (kind in c("line", "step", "bar")) {
+    x <- chanwe_social_plot(tune_line(12), NULL, NULL, NULL, kind = kind, style = "transparent",
+                            format = "graphic")
+    n <- kid_names(x)
+    expect_true(any(grepl("^chanwe_social_shadow", n)), label = kind)
+    expect_lt(max(grep("^chanwe_social_shadow", n)), which(n == "chanwe_social_xaxis"), label = kind)
+  }
+})
+
+test_that("`tone` is checked only for the transparent style", {
+  skip_without_social()
+  d <- tune_line()
+  expect_no_error(chanwe_social_plot(d, "t", "s", "f", tone = "blue"))
+  expect_error(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "blue"),
+               "\"dark\" \\(the default\\), \"light\" or \"orange\"")
+})
+
+test_that("`pill = TRUE` is the default pill, a blank string hides it, anything else names the choices", {
+  skip_without_social()
+  d <- tune_line()
+  last <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent")
+  on <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", pill = TRUE)
+  expect_identical(layer_labels(on), layer_labels(last))
+  for (off in list("", "   ", FALSE)) {
+    x <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", pill = off)
+    expect_length(layer_labels(x), 0L)
+  }
+  for (bad in list(3, NA, c("a", "b"), NA_character_)) {
+    expect_error(chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", pill = bad),
+                 "`pill` must be a string, TRUE or NULL .*FALSE or \"\"")
+  }
+})

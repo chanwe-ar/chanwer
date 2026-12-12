@@ -325,7 +325,7 @@ chanwe_social_save(chanwe_social_plot(d, "T\u00edtulo", "Subt\u00edtulo", "INDEC
 chanwe_social_formats()                       # the eight canvases
 # the chart alone on a clear ground, for a chanwe-post piece on obsidian
 g <- chanwe_social_plot(d, NULL, NULL, NULL, style = "transparent", tone = "dark", format = "graphic")
-chanwe_social_save(g, "grafico.png", scale = 1)  # 1080 x 720 PNG with alpha
+chanwe_social_save(g, "grafico.png")             # 3240 x 2160 PNG with alpha (scale = 3)
 ```
 
 - **Formats**: `portrait` (1080 × 1350, default), `story` (1080 × 1920, the
@@ -340,9 +340,9 @@ chanwe_social_save(g, "grafico.png", scale = 1)  # 1080 x 720 PNG with alpha
 - **Transparent** (Ale, 2026-12-12): `style = "transparent"` draws the chart
   alone on a clear ground for a social piece that carries its own ground,
   title and source: no card, band, tab, header or footer (`title`,
-  `subtitle` and `source` may be `NULL`); the lines, the gridlines, the axis
-  labels, the last-value pill, and a vertical gradient under the focus line
-  in its colour (35 % to nothing at the baseline). `tone` picks the colours
+  `subtitle` and `source` may be `NULL`), no y axis and no gridlines; only
+  the lines, the x axis, the last-value pill, and a vertical gradient under
+  the focus line in its colour (35 % to nothing at the baseline). `tone` picks the colours
   for the ground: `"dark"` (default: obsidian, dusk or a photograph),
   `"light"` (the slate ground) or `"orange"` (everything white). The PNG has
   a real alpha channel; any screen format, not the A4 pages.
@@ -351,7 +351,10 @@ chanwe_social_save(g, "grafico.png", scale = 1)  # 1080 x 720 PNG with alpha
   quarters or months by the window.
 - **Sharp files**: `chanwe_social_save()` writes PNGs at twice the format's
   size by default (`scale = 2`, a portrait at 2160 × 2700) with the same
-  layout; `scale = 1` writes the format's own size.
+  layout; `scale = 1` writes the format's own size. The transparent style
+  defaults to `scale = 3` (`graphic` at 3240 × 2160); the fine dither of its
+  area does not compress, so a line chart is about 0.5 to 1.1 MB (bars under
+  0.1 MB).
 - **Lines or bars**: `kind = "line"` (default) or `"bar"`: one series as slate
   bars with the last date orange, or two or three grouped by date (the focus
   orange); bars take at most 24 dates (36 on desktop and print). `"step"`

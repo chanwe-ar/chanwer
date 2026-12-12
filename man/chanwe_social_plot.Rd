@@ -70,20 +70,22 @@ draws each series as steps: a value holds until the next date, where the line mo
 (for a policy rate, give only the dates where it changed and a last row at the end date).}
 
 \item{tone}{For \code{style = "transparent"}, the ground the image will sit on: \code{"dark"} (default; obsidian, the
-dusk or a photograph: an orange focus, the dark theme's light slates, light text and gridlines), \code{"light"}
-(the slate ground: an orange focus, slate text) or \code{"orange"} (the brand orange: everything white). Ignored
-by the other styles.}
+dusk or a photograph: an orange focus, the dark theme's light slates, a white x axis), \code{"light"}
+(the slate ground: an orange focus, a slate x axis) or \code{"orange"} (the brand orange: everything white). Ignored
+(and not checked) by the other styles.}
 
-\item{pill}{The text of the last-value pill (\code{"$1,6 billones"}, \code{"4,14\%"}), written as given; \code{NULL} (default)
-for the last value with its unit; \code{FALSE} (or \code{""}) for no pill, when the piece around the chart already says
-the number (the end dot and the highlighted last bar stay; bars then keep no room above the tallest one).}
+\item{pill}{The text of the last-value pill (\code{"$1,6 billones"}, \code{"4,14\%"}), written as given; \code{NULL} (default,
+or \code{TRUE}) for the last value with its unit; \code{FALSE} (or a blank string) for no pill, when the piece around the
+chart already says the number (the end dot and the highlighted last bar stay; bars then keep no room above the
+tallest one). A text wider than the chart is an error.}
 
 \item{signed}{For one series of bars, \code{TRUE} colours each bar by its sign, over the zero line: the brand's
 \code{kpi-green} up and \code{kpi-red} down (on the dark tones the dark theme's \code{signal-ok} and \code{signal-fail}; on orange,
 white up and ink down). Default \code{FALSE}.}
 
 \item{end_labels}{For lines and steps, \code{TRUE} writes each series' name and last value right of its last point,
-in its colour («Brent 95», «WTI 89»), in place of the pill and the names along the lines. Default \code{FALSE}.}
+in its colour («Brent 95», «WTI 89»), in place of the pill and the names along the lines. Default \code{FALSE}.
+A label wider than 60 \% of the chart is an error: shorten the series' name.}
 }
 \value{
 An object of class \code{chanwe_social}: \code{grob} (the gTree), \code{plot} (the ggplot of the body), \code{width},
@@ -128,7 +130,7 @@ chanwe_social_save(x, tempfile(fileext = ".png"))
 ipc <- d[d$series == "IPC", ]
 g <- chanwe_social_plot(ipc, NULL, NULL, NULL, style = "transparent", tone = "dark",
                         format = "graphic")
-chanwe_social_save(g, tempfile(fileext = ".png"), scale = 1)
+chanwe_social_save(g, tempfile(fileext = ".png"))   # 3240 x 2160, with alpha
 }
 }
 \seealso{

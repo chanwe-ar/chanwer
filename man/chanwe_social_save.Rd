@@ -14,15 +14,17 @@ chanwe_social_save(x, path, scale = NULL)
 \item{scale}{For a PNG, the pixels per unit: the default 2 writes a portrait at 2160 x 2700 px with every size
 doubled and the layout unchanged, so it stays sharp on 3x phone screens and after Instagram's or LinkedIn's
 recompression; \code{1} writes the format's own size. The transparent style defaults to 3 (\code{graphic} at
-3240 x 2160 px), since a social piece scales it down. Ignored for a PDF (vector).}
+3240 x 2160 px), since a social piece scales it down; its area's fine dither does not compress, so a line
+chart is about 0.5 to 1.1 MB (bars, which take no area, under 0.1 MB). Ignored for a PDF (vector).}
 }
 \value{
 \code{path}, invisibly.
 }
 \description{
 Writes a \code{\link[=chanwe_social_plot]{chanwe_social_plot()}} or \code{\link[=chanwe_social_table]{chanwe_social_table()}} at its format's exact size: a PNG through ragg
-(\code{portrait}, \code{story}, \code{square}, \code{desktop}), or a vector PDF of an A4 page (\code{print}, \code{print_landscape}) with the
-brand fonts embedded, the way \code{\link[=chanwe_save]{chanwe_save()}} writes one (Typst, or cairo as a fallback).
+(\code{portrait}, \code{story}, \code{square}, \code{desktop}, and \code{graphic} and \code{graphic_wide} for the transparent style), or a
+vector PDF of an A4 page (\code{print}, \code{print_landscape}) with the brand fonts embedded, the way \code{\link[=chanwe_save]{chanwe_save()}}
+writes one (Typst, or cairo as a fallback).
 }
 \examples{
 \dontrun{
