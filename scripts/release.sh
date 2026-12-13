@@ -10,7 +10,8 @@
 set -euo pipefail
 version=${1:?usage: scripts/release.sh X.Y.Z}
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a X.Y.Z version: $version" >&2; exit 1; }
-tag="v$version"; name=chanwer
+# Tags carry the release line since 2026-12-13 (every CHANWE version restarted at 0.9.0): vX.Y.Z-r2. File names stay vX.Y.Z.
+tag="v$version-r2"; ftag="v$version"; name=chanwer
 cd "$(git rev-parse --show-toplevel)"
 [ "$(git branch --show-current)" = main ] || { echo "release from main" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "the working tree has uncommitted changes" >&2; exit 1; }
@@ -24,7 +25,7 @@ grep -qx "Version: $version" DESCRIPTION || { echo "DESCRIPTION is not at Versio
 notes=$(mktemp)
 awk -v h="# chanwer $version" '$0==h{f=1;next} f&&/^# /{exit} f' NEWS.md > "$notes"
 grep -q '[^[:space:]]' "$notes" || { echo "NEWS.md has no section # chanwer $version" >&2; exit 1; }
-zip="$(mktemp -d)/$name-$tag.zip"
+zip="$(mktemp -d)/$name-$ftag.zip"
 # Tracked files that .Rbuildignore keeps out of the package are left out of the zip too.
 python3 - > "$zip.files" <<'PY'
 import re, subprocess
@@ -37,7 +38,7 @@ for path in subprocess.run(['git', 'ls-files'], capture_output=True, text=True, 
 PY
 git archive --format=zip --prefix="$name/" -o "$zip" HEAD -- $(cat "$zip.files")
 # The catalogue the brand library reads: rendered before tagging, so a failed render stops the release.
-cat_dir="$(dirname "$zip")/catalogue"; cat_zip="$(dirname "$zip")/$name-catalogue-$tag.zip"
+cat_dir="$(dirname "$zip")/catalogue"; cat_zip="$(dirname "$zip")/$name-catalogue-$ftag.zip"
 Rscript scripts/export-catalogue.R "$cat_dir" >/dev/null
 (cd "$cat_dir" && zip -qr "$cat_zip" chanwer-catalogue.json images)
 # The checksums name the file alone, so `shasum -c` works where they are downloaded.
