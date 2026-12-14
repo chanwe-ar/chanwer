@@ -55,7 +55,7 @@
 #' hc <- highcharter::highchart() |>
 #'   highcharter::hc_xAxis(type = "datetime") |>
 #'   highcharter::hc_add_series(
-#'     data = highcharter::list_parse2(data.frame(x = 1:10, y = rnorm(10))),
+#'     data = unname(Map(c, 1:10, rnorm(10))),
 #'     type = "line", name = "Series A"
 #'   )
 #' hc <- chanwe_highchart(
