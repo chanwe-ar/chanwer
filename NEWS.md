@@ -4,6 +4,8 @@
   0.9.0 on a new release line. The same package as 3.8.0; its release is tagged `v0.9.0-r2` (the first line's tags,
   up to `v3.8.0`, stay as history) and its files keep `v0.9.0`. A consumer that asks for `chanwer (>= 3.x)` asks
   for `(>= 0.9.0)` now.
+- `chanwe_highchart()`'s example builds its points with base R: highcharter no longer exports `list_parse2()`, and
+  the example stopped `R CMD check`.
 
 # chanwer 3.8.0
 
