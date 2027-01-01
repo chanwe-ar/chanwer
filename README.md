@@ -408,7 +408,25 @@ Useful arguments:
   )
   ```
 - `n_total` / `total_fill` — trailing total rows with a heavier rule.
+- `focus` — the name of the column that matters: an ink tab for its label,
+  its values in bold on white. One per table.
+- `style = "exhibit"` — the table alone, for a `.chanwe-exhibit` of
+  `chanwe-report-typst` (see below).
 - `highlight_cols` / `vlines` — column emphasis and vertical rules.
+
+### A table in a report's exhibit
+
+An exhibit already has its number, its title and its source, so the table
+comes alone. The report format draws it; `focus` is optional:
+
+````markdown
+:::: {.chanwe-exhibit table="true" number="1.1" label="Prices" title="Inflation fell again" source="INDEC"}
+```{r}
+chanwe_kbl(prices, style = "exhibit", focus = "Current",
+           col_widths = c("2fr", "1fr", "1fr"))
+```
+::::
+````
 
 ## Quarto usage (HTML)
 

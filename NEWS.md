@@ -1,3 +1,14 @@
+# chanwer (development version)
+
+- **The column that matters** (Ale, 2027-01-01): `focus = "Actual"` marks one column of a table, its label on an ink
+  tab and its values in bold on white (on slate when the table is white). The same argument in `chanwe_kbl()`,
+  `chanwe_gt()` and `chanwe_reactable()`; it is a name in the data, and one that is not there stops with the list of
+  columns. Nothing is marked by default, and no table drawn before changes.
+- **The table of a report's exhibit**: `chanwe_kbl(style = "exhibit")` writes a call to the report format's own table
+  (`chanwe-exhibit-table`), for a `.chanwe-exhibit` with `table="true"`: sentence-case labels in Satoshi, each over
+  its own ink line, hairline rows. The exhibit carries the number, the title and the source, so `title`, `source` and
+  the other words of a frame, and `n_total`, are an error there. It needs the chanwe-brand release after 0.16.0.
+
 # chanwer 0.9.0
 
 - **The numbering restarts at 0.9.0** (Ale, 2026-12-13): every CHANWE app, library and package now counts from
