@@ -209,8 +209,9 @@ and the source: sentence-case labels in Satoshi over one ink line per
 column, hairline rows, no ground. The format draws it (its
 \code{chanwe-exhibit-table}, chanwe-brand 0.17.0 or later). It takes
 \code{col_widths}, \code{col_aligns}, \code{col_labels}, \code{fmt},
-\code{col_colors} and \code{focus}; the words of a frame (\code{title},
-\code{source}...) and \code{n_total} are an error there. A missing value is a
+\code{col_colors}, \code{focus} and \code{n_total} (0 or 1: the last row, in
+bold under an ink line); what belongs to a frame (\code{title},
+\code{source}, \code{frame}...) is an error there. A missing value is a
 dash; no rows, a list column or widths that do not match the columns stop.}
 }
 \value{

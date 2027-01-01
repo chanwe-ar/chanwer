@@ -10,7 +10,7 @@ test_that("an exhibit's table is the format's own, with no words of its own", {
   expect_match(txt, "([IPC], [2,17], [1,52],)", fixed = TRUE)
   expect_no_match(txt, "focus:", fixed = TRUE)
   expect_error(chanwe_kbl(focus_df, style = "exhibit", title = "T", source = "S"), "`title`, `source`")
-  expect_error(chanwe_kbl(focus_df, style = "exhibit", n_total = 1), "`n_total`")
+  expect_error(chanwe_kbl(focus_df, style = "exhibit", frame = "simple", id = "X"), "`frame`, `id`")
 })
 
 test_that("focus reaches the exhibit's table as a position, and colours stay", {
@@ -86,4 +86,11 @@ test_that("a tibble and a data.table give the same table, and are not changed", 
     expect_identical(exhibit(d, focus = "b", fmt = list(b = function(x) "dos")), want)
     expect_identical(d$b, 2)
   }
+})
+
+test_that("the last row can be the exhibit's total, and only one", {
+  txt <- exhibit(focus_df, n_total = 1, focus = "Actual")
+  expect_match(txt, "rows: (\n    ([IPC], [2,17], [1,52],),\n  ),\n  total: ([EMAE], [0,96], [-0,04],),\n  focus: 2)", fixed = TRUE)
+  expect_error(exhibit(focus_df, n_total = 2), "one total row at most")
+  expect_error(exhibit(focus_df[1, ], n_total = 1), "no row above")
 })

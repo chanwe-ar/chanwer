@@ -117,8 +117,9 @@
 #'   column, hairline rows, no ground. The format draws it (its
 #'   \code{chanwe-exhibit-table}, chanwe-brand 0.17.0 or later). It takes
 #'   \code{col_widths}, \code{col_aligns}, \code{col_labels}, \code{fmt},
-#'   \code{col_colors} and \code{focus}; the words of a frame (\code{title},
-#'   \code{source}...) and \code{n_total} are an error there. A missing value is a
+#'   \code{col_colors}, \code{focus} and \code{n_total} (0 or 1: the last row, in
+#'   bold under an ink line); what belongs to a frame (\code{title},
+#'   \code{source}, \code{frame}...) is an error there. A missing value is a
 #'   dash; no rows, a list column or widths that do not match the columns stop.
 #' @param caption_style \code{"mono"} (v2 default): the source line as a
 #'   JetBrains Mono label. \code{"stamp"}: the orange stamp of chanwer 2.x.
@@ -200,7 +201,8 @@ chanwe_kbl <- function(
   if (style == "exhibit") {
     given <- c(title = !is.null(title), subtitle = !is.null(subtitle), eyebrow = !is.null(eyebrow),
                caption = !is.null(caption), source = !is.null(source), header = !is.null(header),
-               footer = !is.null(footer), n_total = n_total > 0)
+               footer = !is.null(footer), frame = !is.null(frame), tag = !is.null(tag), numeral = !is.null(numeral),
+               id = !is.null(id), vlines = !is.null(vlines), highlight_cols = !is.null(highlight_cols))
     if (any(given)) {
       stop(sprintf("chanwe_kbl(): with `style = \"exhibit\"` the exhibit draws its own frame; remove %s.",
                    paste0("`", names(given)[given], "`", collapse = ", ")), call. = FALSE)
@@ -288,7 +290,7 @@ chanwe_kbl <- function(
 
   n <- ncol(data)
   nms <- colnames(data)
-  if (style == "exhibit") .kbl_exhibit_check(data, col_aligns, col_widths)
+  if (style == "exhibit") .kbl_exhibit_check(data, col_aligns, col_widths, n_total)
 
   # displayed column labels
   labels <- nms
@@ -368,7 +370,7 @@ chanwe_kbl <- function(
   }
 
   if (style == "exhibit") {
-    return(.kbl_exhibit(fmt_data, labels, col_aligns, widths, color_data, focus_at, esc))
+    return(.kbl_exhibit(fmt_data, labels, col_aligns, widths, color_data, n_total, focus_at, esc))
   }
 
   pt_v <- function(n) if (n > 0) paste0("#v(", n, "pt, weak: false)") else ""
@@ -740,7 +742,7 @@ chanwe_kbl <- function(
 
 # The table of a report's exhibit: a call to the format's own `chanwe-exhibit-table`, which draws it (the look lives in
 # chanwe-brand alone). `focus_at` counts from 1 here, from 0 there.
-.kbl_exhibit <- function(cells, labels, aligns, widths, colours, focus_at, esc) {
+.kbl_exhibit <- function(cells, labels, aligns, widths, colours, n_total, focus_at, esc) {
   tuple <- function(x) paste0("(", paste0(x, ",", collapse = " "), ")")
   cell <- function(i, j) {
     txt <- paste0("[", if (is.na(cells[[j]][i])) "\u2014" else esc(cells[[j]][i]), "]")
@@ -749,18 +751,23 @@ chanwe_kbl <- function(
   rows <- vapply(seq_along(cells[[1]]), function(i) {
     tuple(vapply(seq_along(cells), function(j) cell(i, j), ""))
   }, "")
+  total <- if (n_total > 0) rows[length(rows)]
+  rows <- utils::head(rows, length(rows) - n_total)
   knitr::asis_output(paste0(
     "\n```{=typst}\n#chanwe-exhibit-table(\n  widths: ", tuple(widths), ",\n  aligns: ", tuple(aligns),
     ",\n  header: ", tuple(paste0("[", esc(labels), "]")), ",\n  rows: (\n    ", paste0(rows, ",", collapse = "\n    "), "\n  )",
+    if (!is.null(total)) paste0(",\n  total: ", total),
     if (!is.null(focus_at)) paste0(",\n  focus: ", focus_at - 1L), ")\n```\n"
   ))
 }
 
 # What the format cannot draw stops here, with what to change.
-.kbl_exhibit_check <- function(data, aligns, widths) {
+.kbl_exhibit_check <- function(data, aligns, widths, n_total) {
   bad <- function(...) stop("chanwe_kbl(): ", sprintf(...), call. = FALSE)
   n <- ncol(data)
   if (!n || !nrow(data)) bad("`data` has %d rows and %d columns; an exhibit needs at least one of each.", nrow(data), n)
+  if (!n_total %in% 0:1) bad("an exhibit takes one total row at most, and `n_total` is %s.", n_total)
+  if (n_total == 1 && nrow(data) == 1L) bad("`n_total = 1` leaves no row above the total.")
   lists <- names(data)[vapply(data, is.list, NA)]
   if (length(lists)) bad("column '%s' is a list; give one value per cell.", lists[1])
   if (!is.null(widths) && length(widths) != n) {
