@@ -79,6 +79,10 @@ da el encabezado y el marco. En Python, los mismos seis viven en el paquete `rad
 
 - PDF (Typst): `chanwe_kbl()`, con `chanwe_col_signed()` para variaciones con signo.
 - HTML estático: `chanwe_gt()`; interactivo: `chanwe_reactable()`. Los dos con `signed =` para columnas con signo.
+- La columna que importa: `focus = "Actual"`, en las tres. Su nombre va en una pestaña de tinta y sus valores en
+  negrita sobre blanco. Una por tabla, y solo cuando el título habla de ella; un nombre que no está en los datos corta.
+- En un cuadro del informe: `chanwe_kbl(df, style = "exhibit", focus = "Actual")` dentro de
+  `:::: {.chanwe-exhibit table="true" …}`. El número, el título y la fuente son del cuadro; la tabla la dibuja el formato.
 
 ## Cambiarlo y publicarlo
 

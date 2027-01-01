@@ -22,6 +22,9 @@
 #' @param columns Optional named list of `reactable::colDef()` overrides,
 #'   merged on top of the defaults this function builds (numeric columns are
 #'   right-aligned in mono; `signed` columns get the valence style).
+#' @param focus Name of the column that matters: its label goes on an ink tab,
+#'   its cells on white (on slate when the table is white, the default) and
+#'   its values in bold. An unknown name is an error. Default `NULL`.
 #' @param bg Table background. Named shorthand accepted by [theme_chanwe()]
 #'   or any hex string. Default `"white"`.
 #' @param caption_style `"mono"` (v2 default) or `"stamp"` (the orange stamp
@@ -64,12 +67,14 @@ chanwe_reactable <- function(
   columns = list(),
   bg = "white",
   caption_style = NULL,
+  focus = NULL,
   ...
 ) {
   chanwe_require_package("reactable")
   chanwe_require_package("htmlwidgets")
   tk <- chanwe_html_tokens()
   bg <- chanwe_resolve_bg(bg)
+  focus_at <- .cw_focus_at(focus, names(data), "chanwe_reactable")
   ease <- "cubic-bezier(.2,.8,.2,1)"
 
   num_style <- list(
@@ -122,6 +127,20 @@ chanwe_reactable <- function(
     } else {
       utils::modifyList(cols[[nm]], columns[[nm]])
     }
+  }
+
+  if (!is.null(focus_at)) {
+    was <- cols[[focus]]$style
+    mark <- list(backgroundColor = .cw_focus_fill(bg), fontWeight = 700)
+    cols[[focus]]$style <- if (is.function(was)) {
+      function(...) utils::modifyList(as.list(was(...)), mark)
+    } else {
+      utils::modifyList(as.list(was), mark)
+    }
+    cols[[focus]]$headerStyle <- utils::modifyList(
+      as.list(cols[[focus]]$headerStyle),
+      list(backgroundColor = tk$ink, color = .cw_tk("paper"), borderRadius = "6px 6px 0 0")
+    )
   }
 
   # v2 pane: the header block, the table and the caption are one pane

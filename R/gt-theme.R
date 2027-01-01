@@ -33,6 +33,9 @@
 #'   with `gt::fmt()` for `+x.x%` rendering.
 #' @param smaller_is_better Logical. Flip the valence mapping for `signed`
 #'   columns where a negative delta is good (costs, churn). Default `FALSE`.
+#' @param focus Name of the column that matters: its label goes on an ink tab,
+#'   its cells on white (on slate when the table is white, the default) and
+#'   its values in bold. An unknown name is an error. Default `NULL`.
 #' @param density `"spacious"` (default) or `"compact"` row padding.
 #' @param bg Table background. Named shorthand accepted by [theme_chanwe()]
 #'   (`"white"`, `"paper"`, `"sunken"`, `"slate"`, `"transparent"`) or any
@@ -74,10 +77,15 @@ chanwe_gt <- function(
   density = c("spacious", "compact"),
   bg = "white",
   id = NULL,
-  caption_style = NULL
+  caption_style = NULL,
+  focus = NULL
 ) {
   chanwe_require_package("gt")
   density <- match.arg(density)
+  focus_at <- .cw_focus_at(focus, names(data), "chanwe_gt")
+  if (!is.null(focus) && identical(focus, stub)) {
+    stop("chanwe_gt(): `focus` cannot be the `stub` column.", call. = FALSE)
+  }
   tk <- chanwe_html_tokens()
   bg <- chanwe_resolve_bg(bg)
   if (is.null(id)) {
@@ -244,6 +252,23 @@ chanwe_gt <- function(
         locations = gt::cells_body(columns = col, rows = which(cols == colour))
       )
     }
+  }
+
+  if (!is.null(focus_at)) {
+    g <- gt::tab_style(
+      g,
+      style = list(gt::cell_fill(color = .cw_focus_fill(bg)), gt::cell_text(weight = 700)),
+      locations = gt::cells_body(columns = focus)
+    )
+    # The label's ground is set !important above, so the tab is too.
+    g <- gt::tab_style(
+      g,
+      style = gt::css(
+        "background" = paste(tk$ink, "!important"), "color" = paste(.cw_tk("paper"), "!important"),
+        "border-radius" = "6px 6px 0 0"
+      ),
+      locations = gt::cells_column_labels(columns = focus)
+    )
   }
 
   if (!is.null(caption)) {

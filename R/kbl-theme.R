@@ -105,6 +105,22 @@
 #'   or \code{"band"} (the total row on obsidian).
 #' @param delta_style How a \code{chanwe_col_signed()} column draws:
 #'   \code{"pill"}, \code{"arrow"} or \code{"bar"} (a bar from the centre).
+#' @param focus Name of the column that matters: its label goes on an ink tab,
+#'   its cells on white (on slate when the table is white) and its values in
+#'   bold. One column, named as in \code{data}; a name that is not there is an
+#'   error. Default \code{NULL}: no column is marked.
+#' @param style \code{"pane"} (default): the table as its own pane, with its
+#'   title and source. \code{"exhibit"}: the table alone, for a
+#'   \code{.chanwe-exhibit} with \code{table="true"} in
+#'   \code{chanwe-report-typst}, which already carries the number, the title
+#'   and the source: sentence-case labels in Satoshi over one ink line per
+#'   column, hairline rows, no ground. The format draws it (its
+#'   \code{chanwe-exhibit-table}, chanwe-brand 0.17.0 or later). It takes
+#'   \code{col_widths}, \code{col_aligns}, \code{col_labels}, \code{fmt},
+#'   \code{col_colors}, \code{focus} and \code{n_total} (0 or 1: the last row, in
+#'   bold under an ink line); what belongs to a frame (\code{title},
+#'   \code{source}, \code{frame}...) is an error there. A missing value is a
+#'   dash; no rows, a list column or widths that do not match the columns stop.
 #' @param caption_style \code{"mono"} (v2 default): the source line as a
 #'   JetBrains Mono label. \code{"stamp"}: the orange stamp of chanwer 2.x.
 #'   \code{NULL} reads \code{getOption("chanwer.caption_style", "mono")}.
@@ -127,6 +143,9 @@
 #'   fmt = list(delta = function(x) sprintf("%+.1f%%", x)),
 #'   col_colors = list(delta = chanwe_col_signed())
 #' )
+#'
+#' ## The column that matters, in an exhibit of the report:
+#' chanwe_kbl(df, style = "exhibit", focus = "delta")
 #' @export
 chanwe_kbl <- function(
   data,
@@ -172,9 +191,23 @@ chanwe_kbl <- function(
   id = NULL,
   frame = NULL,
   total_style = c("ink", "tint", "band"),
-  delta_style = c("pill", "arrow", "bar")
+  delta_style = c("pill", "arrow", "bar"),
+  focus = NULL,
+  style = c("pane", "exhibit")
 ) {
   chanwe_require_package("knitr")
+  style <- match.arg(style)
+  focus_at <- .cw_focus_at(focus, names(data), "chanwe_kbl")
+  if (style == "exhibit") {
+    given <- c(title = !is.null(title), subtitle = !is.null(subtitle), eyebrow = !is.null(eyebrow),
+               caption = !is.null(caption), source = !is.null(source), header = !is.null(header),
+               footer = !is.null(footer), frame = !is.null(frame), tag = !is.null(tag), numeral = !is.null(numeral),
+               id = !is.null(id), vlines = !is.null(vlines), highlight_cols = !is.null(highlight_cols))
+    if (any(given)) {
+      stop(sprintf("chanwe_kbl(): with `style = \"exhibit\"` the exhibit draws its own frame; remove %s.",
+                   paste0("`", names(given)[given], "`", collapse = ", ")), call. = FALSE)
+    }
+  }
   density <- match.arg(density)
   header_fill <- match.arg(header_fill)
   total_style <- match.arg(total_style)
@@ -257,6 +290,7 @@ chanwe_kbl <- function(
 
   n <- ncol(data)
   nms <- colnames(data)
+  if (style == "exhibit") .kbl_exhibit_check(data, col_aligns, col_widths, n_total)
 
   # displayed column labels
   labels <- nms
@@ -297,7 +331,11 @@ chanwe_kbl <- function(
     idx <- match(nm, nms)
     if (!is.na(idx)) fmt_data[[idx]] <- fmt[[nm]](data[[idx]])
   }
-  fmt_data <- lapply(fmt_data, as.character)
+  # whole figures, never 1e+06
+  fmt_data <- lapply(fmt_data, function(x) {
+    if (!is.numeric(x) || is.object(x)) return(as.character(x))
+    ifelse(is.na(x), NA_character_, vapply(x, format, "", digits = 15, scientific = FALSE, trim = TRUE))
+  })
 
   # apply color functions — deliberately on the ORIGINAL (pre-fmt) values, so
   # color logic can branch on raw numbers even when fmt renders text; the
@@ -321,7 +359,18 @@ chanwe_kbl <- function(
     x <- gsub("`", "\\`", x, fixed = TRUE)
     x <- gsub("$", "\\$", x, fixed = TRUE)
     x <- gsub("<", "\\<", x, fixed = TRUE)
-    x
+    x <- gsub("~", "\\~", x, fixed = TRUE)
+    # `//` opens a comment that swallows the rest of the line
+    x <- gsub("//", "\\/\\/", x, fixed = TRUE)
+    # a line break stays one; a blank line would open a paragraph
+    x <- gsub("[ \t]*(\r?\n[ \t]*)+", " \\\\ ", trimws(x))
+    # at the start, `- `, `+ `, `= `, `/ ` and `1. ` are a list, a heading or a term
+    x <- sub("^([-+/]|=+)(\\s|$)", "\\\\\\1\\2", x)
+    sub("^([0-9]+)\\.(\\s|$)", "\\1\\\\.\\2", x)
+  }
+
+  if (style == "exhibit") {
+    return(.kbl_exhibit(fmt_data, labels, col_aligns, widths, color_data, n_total, focus_at, esc))
   }
 
   pt_v <- function(n) if (n > 0) paste0("#v(", n, "pt, weak: false)") else ""
@@ -376,6 +425,9 @@ chanwe_kbl <- function(
   # not a hairline (2026-11-07).
   total_rule_color <- "_t.fg-muted"
   row_divider_color <- hairline
+
+  # The column that matters: white, or slate on a table that is white itself.
+  focus_fill <- typst_rgb(.cw_focus_fill(if (is.null(bg)) "transparent" else sub('^rgb\\("(.*)"\\)$', "\\1", fill_val)))
 
   # code builder
   L <- character(0)
@@ -468,7 +520,9 @@ chanwe_kbl <- function(
 
     for (i in seq_len(n)) {
       # v2 tint header: the column labels sit on the tint inside the pane
-      hdr_fill <- if (!is.null(highlight_cols) && i %in% highlight_cols) {
+      hdr_fill <- if (identical(i, focus_at)) {
+        ", fill: _t.ink"
+      } else if (!is.null(highlight_cols) && i %in% highlight_cols) {
         paste0(", fill: ", typst_rgb(highlight_color))
       } else if (isTRUE(pane) || !is.null(frame)) {
         paste0(", fill: ", typst_rgb(tint))
@@ -485,7 +539,8 @@ chanwe_kbl <- function(
         pt_v(col_label_top),
         '#text(font: "', fonts$mono, '", size: ',
         label_pt,
-        ', fill: _t.fg-muted, weight: "regular", tracking: 0.08em)[',
+        if (identical(i, focus_at)) ', fill: _t.paper, weight: "medium"' else ', fill: _t.fg-muted, weight: "regular"',
+        ', tracking: 0.08em)[',
         esc(toupper(labels[i])),
         ']],'
       )
@@ -511,7 +566,9 @@ chanwe_kbl <- function(
       # text cells read in Satoshi, at the document body weight (300).
       is_figure <- identical(col_aligns[j], "right")
       cell_font <- if (is_figure) fonts$mono else fonts$body
-      weight <- if (is_first || (is_total && is_figure)) {
+      weight <- if (identical(j, focus_at)) {
+        '"bold"'
+      } else if (is_first || (is_total && is_figure)) {
         '"medium"'
       } else if (is_figure) {
         '"thin"'
@@ -529,6 +586,8 @@ chanwe_kbl <- function(
         ", fill: _t.ink"
       } else if (is_total && total_fill) {
         paste0(', fill: rgb("', total_fill_color, '")')
+      } else if (identical(j, focus_at)) {
+        paste0(", fill: ", focus_fill)
       } else if (!is.null(highlight_cols) && j %in% highlight_cols) {
         paste0(', fill: rgb("', highlight_color, '")')
       } else {
@@ -679,6 +738,68 @@ chanwe_kbl <- function(
     paste(L, collapse = "\n"),
     "\n```\n"
   ))
+}
+
+# The table of a report's exhibit: a call to the format's own `chanwe-exhibit-table`, which draws it (the look lives in
+# chanwe-brand alone). `focus_at` counts from 1 here, from 0 there.
+.kbl_exhibit <- function(cells, labels, aligns, widths, colours, n_total, focus_at, esc) {
+  tuple <- function(x) paste0("(", paste0(x, ",", collapse = " "), ")")
+  cell <- function(i, j) {
+    txt <- paste0("[", if (is.na(cells[[j]][i])) "\u2014" else esc(cells[[j]][i]), "]")
+    if (is.null(colours[[j]])) txt else paste0("text(fill: ", colours[[j]][i], ")", txt)
+  }
+  rows <- vapply(seq_along(cells[[1]]), function(i) {
+    tuple(vapply(seq_along(cells), function(j) cell(i, j), ""))
+  }, "")
+  total <- if (n_total > 0) rows[length(rows)]
+  rows <- utils::head(rows, length(rows) - n_total)
+  knitr::asis_output(paste0(
+    "\n```{=typst}\n#chanwe-exhibit-table(\n  widths: ", tuple(widths), ",\n  aligns: ", tuple(aligns),
+    ",\n  header: ", tuple(paste0("[", esc(labels), "]")), ",\n  rows: (\n    ", paste0(rows, ",", collapse = "\n    "), "\n  )",
+    if (!is.null(total)) paste0(",\n  total: ", total),
+    if (!is.null(focus_at)) paste0(",\n  focus: ", focus_at - 1L), ")\n```\n"
+  ))
+}
+
+# What the format cannot draw stops here, with what to change.
+.kbl_exhibit_check <- function(data, aligns, widths, n_total) {
+  bad <- function(...) stop("chanwe_kbl(): ", sprintf(...), call. = FALSE)
+  n <- ncol(data)
+  if (!n || !nrow(data)) bad("`data` has %d rows and %d columns; an exhibit needs at least one of each.", nrow(data), n)
+  if (!n_total %in% 0:1) bad("an exhibit takes one total row at most, and `n_total` is %s.", n_total)
+  if (n_total == 1 && nrow(data) == 1L) bad("`n_total = 1` leaves no row above the total.")
+  lists <- names(data)[vapply(data, is.list, NA)]
+  if (length(lists)) bad("column '%s' is a list; give one value per cell.", lists[1])
+  if (!is.null(widths) && length(widths) != n) {
+    bad("`col_widths` has %d values for %d columns (%s).", length(widths), n, paste0("'", names(data), "'", collapse = ", "))
+  }
+  if (!is.null(aligns)) {
+    if (!length(aligns) %in% c(1L, n)) bad("`col_aligns` has %d values for %d columns.", length(aligns), n)
+    wrong <- setdiff(aligns, c("left", "right", "center"))
+    if (length(wrong)) bad("`col_aligns` takes \"left\", \"right\" or \"center\", not \"%s\".", wrong[1])
+  }
+}
+
+# The position of the column that matters, from its name; an unknown name, or one that is there twice, stops.
+.cw_focus_at <- function(focus, names, fn) {
+  if (is.null(focus)) return(NULL)
+  if (!is.character(focus) || length(focus) != 1L || is.na(focus)) {
+    stop(sprintf("%s(): `focus` is the name of one column.", fn), call. = FALSE)
+  }
+  if (sum(names == focus, na.rm = TRUE) > 1L) {
+    stop(sprintf("%s(): `focus` column '%s' is there more than once; give each column its own name.", fn, focus), call. = FALSE)
+  }
+  at <- match(focus, names)
+  if (is.na(at)) {
+    stop(sprintf("%s(): `focus` column '%s' not found in `data`; its columns are %s.", fn, focus,
+                 paste0("'", names, "'", collapse = ", ")), call. = FALSE)
+  }
+  at
+}
+
+# The ground of its cells: white, or the slate surface on a table that is white itself.
+.cw_focus_fill <- function(bg) {
+  if (identical(toupper(bg), toupper(.cw_tk("pure-white")))) .cw_tk("surface-slate") else .cw_tk("pure-white")
 }
 
 #' Signed Color Function for Chanwe Tables

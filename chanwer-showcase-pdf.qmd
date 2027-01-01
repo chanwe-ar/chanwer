@@ -1108,6 +1108,22 @@ chanwe_kbl(
 )
 ```
 
+## The column that matters
+
+```{r}
+#| label: tbl-focus
+chanwe_kbl(
+    fleet8,
+    title = "Fuel use is what sets these cars apart",
+    subtitle = "focus = \"mpg\": one column, by name",
+    eyebrow = "TABLE · FOCUS",
+    caption = "Source · Motor Trend, 1974 · mtcars dataset.",
+    stub = "model",
+    focus = "mpg",
+    fmt = fmt_fleet
+)
+```
+
 ## Densities and column widths
 
 ```{r}

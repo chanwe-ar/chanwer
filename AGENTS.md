@@ -82,6 +82,13 @@ look.
   format (the `_t` token dictionary comes from the template).
 - `density = "spacious"` for presentation output; `"compact"` for dense
   report output.
+- `focus = "<column>"` marks the one column that matters (ink tab, bold on
+  white) in `chanwe_kbl()`, `chanwe_gt()` and `chanwe_reactable()`. Use it
+  when the title speaks of that column; never more than one. Do not build it
+  by hand with `highlight_cols` (a flat tint for a group of columns).
+- In a `.chanwe-exhibit` use `style = "exhibit"` and give the Div
+  `table="true"`. It only writes the call; chanwe-brand's
+  `chanwe-exhibit-table` draws it. Change that look there, never here.
 - Cell text is escaped for Typst markup; `col_colors` values are raw
   Typst expressions and are NOT escaped.
 
