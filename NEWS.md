@@ -8,11 +8,11 @@
   (`chanwe-exhibit-table`), for a `.chanwe-exhibit` with `table="true"`: sentence-case labels in Satoshi, each over
   its own ink line, hairline rows. The exhibit carries the number, the title and the source, so `title`, `source` and
   the rest of a frame are an error there. `n_total = 1` sets the last row as the total. It needs chanwe-brand 0.17.0.
-
-- **A cell of `chanwe_kbl()` is always text**: `//` no longer swallows the rest of its row, a cell that starts with `- `,
-  `+ `, `= `, `/ ` or `1. ` is not a list or a heading, `~` is a tilde, a line break stays one, and a million is
-  `1000000`, not `1e+06`. In an exhibit a missing value is a dash, and a table with no rows, a list column, widths or
-  alignments that do not match its columns, or a `focus` that is there twice stops and says what to change.
+- **A cell of `chanwe_kbl()` is always text**: `//` no longer swallows the rest of its row, a cell that starts with
+  `- `, `+ `, `= `, `/ ` or `1. ` is not a list or a heading, `2020-?` keeps its question mark, `~` is a tilde, a line
+  break stays one, and a million is `1000000`, not `1e+06`. In an exhibit a missing value is a dash, and a table with
+  no rows, a list column, widths or alignments that do not match its columns, or a `focus` that is there twice stops
+  and says what to change.
 
 # chanwer 0.9.0
 

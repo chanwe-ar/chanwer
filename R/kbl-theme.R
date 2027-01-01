@@ -362,6 +362,8 @@ chanwe_kbl <- function(
     x <- gsub("~", "\\~", x, fixed = TRUE)
     # `//` opens a comment that swallows the rest of the line
     x <- gsub("//", "\\/\\/", x, fixed = TRUE)
+    # a lone `-?` is a soft hyphen, which prints nothing; after another hyphen it is a dash and a question mark
+    x <- gsub("(?<!-)-\\?", "\\\\-?", x, perl = TRUE)
     # a line break stays one; a blank line would open a paragraph
     x <- gsub("[ \t]*(\r?\n[ \t]*)+", " \\\\ ", trimws(x))
     # at the start, `- `, `+ `, `= `, `/ ` and `1. ` are a list, a heading or a term
