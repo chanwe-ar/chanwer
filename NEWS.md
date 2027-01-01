@@ -1,4 +1,4 @@
-# chanwer (development version)
+# chanwer 0.10.0
 
 - **The column that matters** (Ale, 2027-01-01): `focus = "Actual"` marks one column of a table, its label on an ink
   tab and its values in bold on white (on slate when the table is white). The same argument in `chanwe_kbl()`,
