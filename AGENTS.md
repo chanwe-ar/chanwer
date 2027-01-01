@@ -135,7 +135,7 @@ changes do not reach anyone. Never move, delete or re-upload a published tag or 
   functions or changed defaults, MAJOR when an exported function or argument is removed or renamed.
 - Record every change at the top of `NEWS.md` under `# chanwer (development version)`.
 - To release, on an up-to-date `main`: rename that heading to `# chanwer X.Y.Z`, set `Version: X.Y.Z`, merge that,
-  then run `scripts/release.sh X.Y.Z`. It tags `vX.Y.Z` and publishes a release on Forgejo (`tea release create`,
+  then run `scripts/release.sh X.Y.Z`. It tags `vX.Y.Z-r2` and publishes a release on Forgejo (`tea release create`,
   where the desktop app downloads it; needs `tea` logged in and `jq`) and its copy on GitHub, with `chanwer-vX.Y.Z.zip`
   (the package source with `.Rbuildignore` applied; `remotes::install_local()` installs it),
   `chanwer-catalogue-vX.Y.Z.zip` (`scripts/export-catalogue.R`: the manifest and images chanwe-brandbook's
