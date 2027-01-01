@@ -94,3 +94,11 @@ test_that("the last row can be the exhibit's total, and only one", {
   expect_error(exhibit(focus_df, n_total = 2), "one total row at most")
   expect_error(exhibit(focus_df[1, ], n_total = 1), "no row above")
 })
+
+test_that("a hyphen before a question mark keeps both", {
+  one <- function(x) as.character(chanwe_kbl(data.frame(a = x)))
+  expect_match(one("2020-?"), "[2020\\-?]", fixed = TRUE)
+  expect_match(one("-?"), "[\\-?]", fixed = TRUE)
+  expect_match(one("2020--?"), "[2020--?]", fixed = TRUE)
+  expect_match(exhibit(data.frame(a = "2020-?")), "[2020\\-?]", fixed = TRUE)
+})
