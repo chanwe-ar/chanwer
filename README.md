@@ -408,7 +408,25 @@ Useful arguments:
   )
   ```
 - `n_total` / `total_fill` — trailing total rows with a heavier rule.
+- `focus` — the name of the column that matters: an ink tab for its label,
+  its values in bold on white. One per table.
+- `style = "exhibit"` — the table alone, for a `.chanwe-exhibit` of
+  `chanwe-report-typst` (see below).
 - `highlight_cols` / `vlines` — column emphasis and vertical rules.
+
+### A table in a report's exhibit
+
+An exhibit already has its number, its title and its source, so the table
+comes alone. The report format draws it; `focus` is optional:
+
+````markdown
+:::: {.chanwe-exhibit table="true" number="1.1" label="Prices" title="Inflation fell again" source="INDEC"}
+```{r}
+chanwe_kbl(prices, style = "exhibit", focus = "Current",
+           col_widths = c("2fr", "1fr", "1fr"))
+```
+::::
+````
 
 ## Quarto usage (HTML)
 
@@ -583,7 +601,7 @@ release of it in its downloads menu. A change reaches people only through a rele
   functions or changed defaults, MAJOR when an exported function or argument is removed or renamed.
 - Record every change at the top of `NEWS.md` under `# chanwer (development version)`.
 - To release, on an up-to-date `main`: rename that heading to `# chanwer X.Y.Z`, set `Version: X.Y.Z`, merge that,
-  then run `scripts/release.sh X.Y.Z`. It tags `vX.Y.Z` and publishes a release on Forgejo (`tea release create`,
+  then run `scripts/release.sh X.Y.Z`. It tags `vX.Y.Z-r2` and publishes a release on Forgejo (`tea release create`,
   where the desktop app downloads it; needs `tea` logged in and `jq`) and its copy on GitHub, with `chanwer-vX.Y.Z.zip`
   (the package source with `.Rbuildignore` applied; `remotes::install_local()` installs it), each zip's `.sha256` and the notes.
 - Never move or delete a published tag or release; fix forward with a new version.

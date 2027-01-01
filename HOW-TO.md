@@ -8,6 +8,11 @@ pak::pak("chanwe-ar/chanwer")
 
 For development, from the checkout: `devtools::install(".")`.
 
+## Mark the column that matters in a table
+
+`chanwe_kbl(df, focus = "Actual")`; the same argument in `chanwe_gt()` and `chanwe_reactable()`. Inside a report's
+exhibit add `style = "exhibit"`. Details: `docs/en/guide.md`, «A table».
+
 ## Check
 
 `Rscript -e "devtools::check()"`: it must stay at 0 errors, 0 warnings and 0 notes. Each pull request runs the same

@@ -36,6 +36,7 @@ flowchart TD
   b -->|interactivo| i["chanwe_hc_* (highcharter)"] --> w["htmlwidget en HTML"]
   df --> t{"¿tabla?"}
   t -->|PDF| k["chanwe_kbl()"] --> typ["bloque Typst crudo"]
+  k -->|style = exhibit| ex["#chanwe-exhibit-table (tabla del formato)"]
   t -->|HTML| g["chanwe_gt() / chanwe_reactable()"]
 ```
 

@@ -16,7 +16,8 @@ chanwe_gt(
   density = c("spacious", "compact"),
   bg = "white",
   id = NULL,
-  caption_style = NULL
+  caption_style = NULL,
+  focus = NULL
 )
 }
 \arguments{
@@ -54,6 +55,10 @@ hex string. Default \code{"white"}.}
 
 \item{caption_style}{\code{"mono"} (v2 default) or \code{"stamp"} (the orange stamp
 of chanwer 2.x). \code{NULL} reads \code{getOption("chanwer.caption_style", "mono")}.}
+
+\item{focus}{Name of the column that matters: its label goes on an ink tab,
+its cells on white (on slate when the table is white, the default) and
+its values in bold. An unknown name is an error. Default \code{NULL}.}
 }
 \value{
 A \code{gt_tbl} object.

@@ -48,7 +48,9 @@ chanwe_kbl(
   id = NULL,
   frame = NULL,
   total_style = c("ink", "tint", "band"),
-  delta_style = c("pill", "arrow", "bar")
+  delta_style = c("pill", "arrow", "bar"),
+  focus = NULL,
+  style = c("pane", "exhibit")
 )
 }
 \arguments{
@@ -193,6 +195,24 @@ or \code{"band"} (the total row on obsidian).}
 
 \item{delta_style}{How a \code{chanwe_col_signed()} column draws:
 \code{"pill"}, \code{"arrow"} or \code{"bar"} (a bar from the centre).}
+
+\item{focus}{Name of the column that matters: its label goes on an ink tab,
+its cells on white (on slate when the table is white) and its values in
+bold. One column, named as in \code{data}; a name that is not there is an
+error. Default \code{NULL}: no column is marked.}
+
+\item{style}{\code{"pane"} (default): the table as its own pane, with its
+title and source. \code{"exhibit"}: the table alone, for a
+\code{.chanwe-exhibit} with \code{table="true"} in
+\code{chanwe-report-typst}, which already carries the number, the title
+and the source: sentence-case labels in Satoshi over one ink line per
+column, hairline rows, no ground. The format draws it (its
+\code{chanwe-exhibit-table}, chanwe-brand 0.17.0 or later). It takes
+\code{col_widths}, \code{col_aligns}, \code{col_labels}, \code{fmt},
+\code{col_colors}, \code{focus} and \code{n_total} (0 or 1: the last row, in
+bold under an ink line); what belongs to a frame (\code{title},
+\code{source}, \code{frame}...) is an error there. A missing value is a
+dash; no rows, a list column or widths that do not match the columns stop.}
 }
 \value{
 A \code{\link[knitr]{asis_output}} containing a raw \code{{=typst}} block.
@@ -223,5 +243,8 @@ chanwe_kbl(
   fmt = list(delta = function(x) sprintf("\%+.1f\%\%", x)),
   col_colors = list(delta = chanwe_col_signed())
 )
+
+## The column that matters, in an exhibit of the report:
+chanwe_kbl(df, style = "exhibit", focus = "delta")
 \dontshow{\}) # examplesIf}
 }

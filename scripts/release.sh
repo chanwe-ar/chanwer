@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes a release of chanwer: tag vX.Y.Z on main, and the same release on Forgejo (git.chanwe.ar, where CHANWE
+# Publishes a release of chanwer: tag vX.Y.Z-r2 on main, and the same release on Forgejo (git.chanwe.ar, where CHANWE
 # Espacios' desktop app downloads it from) and on GitHub (its read-only copy), with the NEWS.md notes for X.Y.Z,
 # chanwer-vX.Y.Z.zip, the package source as `R CMD build` sees it (.Rbuildignore
 # applied; install with remotes::install_local("chanwer-vX.Y.Z.zip")), and

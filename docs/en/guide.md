@@ -78,6 +78,10 @@ There are six: `chanwe_hc_bars()`, `chanwe_hc_lines()`, `chanwe_hc_area()`, `cha
 
 - PDF (Typst): `chanwe_kbl()`, with `chanwe_col_signed()` for signed changes.
 - Static HTML: `chanwe_gt()`; interactive: `chanwe_reactable()`. Both take `signed =` for signed columns.
+- The column that matters: `focus = "Actual"`, in the three. Its label goes on an ink tab, its values in bold on
+  white. One per table, and only when the title speaks of it; a name that is not in the data stops.
+- In a report's exhibit: `chanwe_kbl(df, style = "exhibit", focus = "Actual")` inside
+  `:::: {.chanwe-exhibit table="true" …}`. The number, title and source are the exhibit's; the format draws the table.
 
 ## Changing and releasing it
 

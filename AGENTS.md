@@ -82,6 +82,13 @@ look.
   format (the `_t` token dictionary comes from the template).
 - `density = "spacious"` for presentation output; `"compact"` for dense
   report output.
+- `focus = "<column>"` marks the one column that matters (ink tab, bold on
+  white) in `chanwe_kbl()`, `chanwe_gt()` and `chanwe_reactable()`. Use it
+  when the title speaks of that column; never more than one. Do not build it
+  by hand with `highlight_cols` (a flat tint for a group of columns).
+- In a `.chanwe-exhibit` use `style = "exhibit"` and give the Div
+  `table="true"`. It only writes the call; chanwe-brand's
+  `chanwe-exhibit-table` draws it. Change that look there, never here.
 - Cell text is escaped for Typst markup; `col_colors` values are raw
   Typst expressions and are NOT escaped.
 
@@ -128,7 +135,7 @@ changes do not reach anyone. Never move, delete or re-upload a published tag or 
   functions or changed defaults, MAJOR when an exported function or argument is removed or renamed.
 - Record every change at the top of `NEWS.md` under `# chanwer (development version)`.
 - To release, on an up-to-date `main`: rename that heading to `# chanwer X.Y.Z`, set `Version: X.Y.Z`, merge that,
-  then run `scripts/release.sh X.Y.Z`. It tags `vX.Y.Z` and publishes a release on Forgejo (`tea release create`,
+  then run `scripts/release.sh X.Y.Z`. It tags `vX.Y.Z-r2` and publishes a release on Forgejo (`tea release create`,
   where the desktop app downloads it; needs `tea` logged in and `jq`) and its copy on GitHub, with `chanwer-vX.Y.Z.zip`
   (the package source with `.Rbuildignore` applied; `remotes::install_local()` installs it),
   `chanwer-catalogue-vX.Y.Z.zip` (`scripts/export-catalogue.R`: the manifest and images chanwe-brandbook's
