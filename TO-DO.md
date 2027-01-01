@@ -1,3 +1,3 @@
 # To do
 
-- Raise the desktop's pin to chanwer 3.7.0 (chanwe-desktop-app `components.lock.json`): the desktop's next release.
+Nothing open. The desktop app raises its pin by itself (its Monday Ship run).
