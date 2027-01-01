@@ -42,3 +42,48 @@ test_that("focus marks the column in the HTML tables", {
   expect_match(json, '"fontWeight":700', fixed = TRUE)
   expect_error(chanwe_reactable(focus_df, focus = "Nada"), "not found")
 })
+
+exhibit <- function(...) as.character(chanwe_kbl(..., style = "exhibit"))
+
+test_that("a cell is text, whatever it looks like", {
+  cells <- c("http://x.y // z", "- item", "+ item", "= title", "/ t: d", "1. uno", "~", "a\n\n b", "#let x = 1", "$x$ [y] *z* _w_ @r `k` <l>", "c:\\d")
+  txt <- exhibit(data.frame(a = cells))
+  for (want in c("[http:\\/\\/x.y \\/\\/ z]", "[\\- item]", "[\\+ item]", "[\\= title]", "[\\/ t: d]", "[1\\. uno]", "[\\~]",
+                 "[a \\ b]", "[\\#let x = 1]", "[\\$x\\$ \\[y\\] \\*z\\* \\_w\\_ \\@r \\`k\\` \\<l>]", "[c:\\\\d]")) {
+    expect_match(txt, want, fixed = TRUE)
+  }
+  # a signed figure and a decimal are not a list
+  expect_match(exhibit(data.frame(a = c("-0,04", "1.5"))), "([-0,04],),\n    ([1.5],),", fixed = TRUE)
+  expect_match(as.character(chanwe_kbl(data.frame(a = "x // y"))), "[x \\/\\/ y]", fixed = TRUE)
+})
+
+test_that("numbers are whole, a missing value is a dash", {
+  txt <- exhibit(data.frame(a = c(1e6, 0.1 + 0.2, NA), b = c("x", NA, "NA")))
+  expect_match(txt, "([1000000], [x],)", fixed = TRUE)
+  expect_match(txt, "([0.3], [\u2014],)", fixed = TRUE)
+  expect_match(txt, "([\u2014], [NA],)", fixed = TRUE)
+  expect_match(exhibit(data.frame(f = factor("z"), d = as.Date("2026-12-01"))), "([z], [2026-12-01],)", fixed = TRUE)
+})
+
+test_that("an exhibit that cannot be drawn says why", {
+  df <- data.frame(a = 1, b = 2)
+  expect_error(exhibit(df[0, ]), "0 rows")
+  expect_error(exhibit(data.frame()), "0 columns")
+  expect_error(exhibit(df, col_widths = "1fr"), "1 values for 2 columns")
+  expect_error(exhibit(df, col_aligns = rep("left", 3)), "3 values for 2 columns")
+  expect_error(exhibit(df, col_aligns = "middle"), "not \"middle\"")
+  expect_error(exhibit(data.frame(a = I(list(1:2)))), "is a list")
+  expect_error(exhibit(stats::setNames(df, c("a", "a")), focus = "a"), "more than once")
+  expect_match(exhibit(df["a"], focus = "a"), "focus: 0)", fixed = TRUE)
+})
+
+test_that("a tibble and a data.table give the same table, and are not changed", {
+  df <- data.frame(a = "x", b = 2)
+  want <- exhibit(df, focus = "b", fmt = list(b = function(x) "dos"))
+  for (pkg in c("tibble", "data.table")) {
+    skip_if_not_installed(pkg)
+    d <- if (pkg == "tibble") tibble::as_tibble(df) else data.table::as.data.table(df)
+    expect_identical(exhibit(d, focus = "b", fmt = list(b = function(x) "dos")), want)
+    expect_identical(d$b, 2)
+  }
+})

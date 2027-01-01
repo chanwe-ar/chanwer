@@ -210,7 +210,8 @@ column, hairline rows, no ground. The format draws it (its
 \code{chanwe-exhibit-table}, chanwe-brand 0.17.0 or later). It takes
 \code{col_widths}, \code{col_aligns}, \code{col_labels}, \code{fmt},
 \code{col_colors} and \code{focus}; the words of a frame (\code{title},
-\code{source}…) and \code{n_total} are an error there.}
+\code{source}...) and \code{n_total} are an error there. A missing value is a
+dash; no rows, a list column or widths that do not match the columns stop.}
 }
 \value{
 A \code{\link[knitr]{asis_output}} containing a raw \code{{=typst}} block.

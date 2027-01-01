@@ -118,7 +118,8 @@
 #'   \code{chanwe-exhibit-table}, chanwe-brand 0.17.0 or later). It takes
 #'   \code{col_widths}, \code{col_aligns}, \code{col_labels}, \code{fmt},
 #'   \code{col_colors} and \code{focus}; the words of a frame (\code{title},
-#'   \code{source}…) and \code{n_total} are an error there.
+#'   \code{source}...) and \code{n_total} are an error there. A missing value is a
+#'   dash; no rows, a list column or widths that do not match the columns stop.
 #' @param caption_style \code{"mono"} (v2 default): the source line as a
 #'   JetBrains Mono label. \code{"stamp"}: the orange stamp of chanwer 2.x.
 #'   \code{NULL} reads \code{getOption("chanwer.caption_style", "mono")}.
@@ -287,6 +288,7 @@ chanwe_kbl <- function(
 
   n <- ncol(data)
   nms <- colnames(data)
+  if (style == "exhibit") .kbl_exhibit_check(data, col_aligns, col_widths)
 
   # displayed column labels
   labels <- nms
@@ -327,7 +329,11 @@ chanwe_kbl <- function(
     idx <- match(nm, nms)
     if (!is.na(idx)) fmt_data[[idx]] <- fmt[[nm]](data[[idx]])
   }
-  fmt_data <- lapply(fmt_data, as.character)
+  # whole figures, never 1e+06
+  fmt_data <- lapply(fmt_data, function(x) {
+    if (!is.numeric(x) || is.object(x)) return(as.character(x))
+    ifelse(is.na(x), NA_character_, vapply(x, format, "", digits = 15, scientific = FALSE, trim = TRUE))
+  })
 
   # apply color functions — deliberately on the ORIGINAL (pre-fmt) values, so
   # color logic can branch on raw numbers even when fmt renders text; the
@@ -351,7 +357,14 @@ chanwe_kbl <- function(
     x <- gsub("`", "\\`", x, fixed = TRUE)
     x <- gsub("$", "\\$", x, fixed = TRUE)
     x <- gsub("<", "\\<", x, fixed = TRUE)
-    x
+    x <- gsub("~", "\\~", x, fixed = TRUE)
+    # `//` opens a comment that swallows the rest of the line
+    x <- gsub("//", "\\/\\/", x, fixed = TRUE)
+    # a line break stays one; a blank line would open a paragraph
+    x <- gsub("[ \t]*(\r?\n[ \t]*)+", " \\\\ ", trimws(x))
+    # at the start, `- `, `+ `, `= `, `/ ` and `1. ` are a list, a heading or a term
+    x <- sub("^([-+/]|=+)(\\s|$)", "\\\\\\1\\2", x)
+    sub("^([0-9]+)\\.(\\s|$)", "\\1\\\\.\\2", x)
   }
 
   if (style == "exhibit") {
@@ -730,7 +743,7 @@ chanwe_kbl <- function(
 .kbl_exhibit <- function(cells, labels, aligns, widths, colours, focus_at, esc) {
   tuple <- function(x) paste0("(", paste0(x, ",", collapse = " "), ")")
   cell <- function(i, j) {
-    txt <- paste0("[", esc(cells[[j]][i]), "]")
+    txt <- paste0("[", if (is.na(cells[[j]][i])) "\u2014" else esc(cells[[j]][i]), "]")
     if (is.null(colours[[j]])) txt else paste0("text(fill: ", colours[[j]][i], ")", txt)
   }
   rows <- vapply(seq_along(cells[[1]]), function(i) {
@@ -743,11 +756,31 @@ chanwe_kbl <- function(
   ))
 }
 
-# The position of the column that matters, from its name; an unknown name stops.
+# What the format cannot draw stops here, with what to change.
+.kbl_exhibit_check <- function(data, aligns, widths) {
+  bad <- function(...) stop("chanwe_kbl(): ", sprintf(...), call. = FALSE)
+  n <- ncol(data)
+  if (!n || !nrow(data)) bad("`data` has %d rows and %d columns; an exhibit needs at least one of each.", nrow(data), n)
+  lists <- names(data)[vapply(data, is.list, NA)]
+  if (length(lists)) bad("column '%s' is a list; give one value per cell.", lists[1])
+  if (!is.null(widths) && length(widths) != n) {
+    bad("`col_widths` has %d values for %d columns (%s).", length(widths), n, paste0("'", names(data), "'", collapse = ", "))
+  }
+  if (!is.null(aligns)) {
+    if (!length(aligns) %in% c(1L, n)) bad("`col_aligns` has %d values for %d columns.", length(aligns), n)
+    wrong <- setdiff(aligns, c("left", "right", "center"))
+    if (length(wrong)) bad("`col_aligns` takes \"left\", \"right\" or \"center\", not \"%s\".", wrong[1])
+  }
+}
+
+# The position of the column that matters, from its name; an unknown name, or one that is there twice, stops.
 .cw_focus_at <- function(focus, names, fn) {
   if (is.null(focus)) return(NULL)
   if (!is.character(focus) || length(focus) != 1L || is.na(focus)) {
     stop(sprintf("%s(): `focus` is the name of one column.", fn), call. = FALSE)
+  }
+  if (sum(names == focus, na.rm = TRUE) > 1L) {
+    stop(sprintf("%s(): `focus` column '%s' is there more than once; give each column its own name.", fn, focus), call. = FALSE)
   }
   at <- match(focus, names)
   if (is.na(at)) {
